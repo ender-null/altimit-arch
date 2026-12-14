@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Save to USB
+Comment=Save the home folder to the stick now
+Exec=altimit save --all
+Icon=document-save
+Terminal=false

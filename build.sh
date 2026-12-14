@@ -1,0 +1,49 @@
+#!/usr/bin/env bash
+# Build the altimit ISO into ./out. Needs an x86_64 machine with ~30 GB free disk.
+#   sudo ./build.sh          on Arch Linux
+#   ./build.sh --docker      on any x86_64 Linux with Docker
+set -euo pipefail
+here=$(cd "$(dirname "$0")" && pwd)
+work=/tmp/altimit-work
+
+if [[ ${1:-} == --docker ]]; then
+  exec docker run --rm --privileged -v "$here:/src" archlinux:latest /src/build.sh
+fi
+[[ $EUID == 0 ]] || { echo "Run as root (sudo ./build.sh) or use ./build.sh --docker" >&2; exit 1; }
+
+pacman -Syu --needed --noconfirm archiso git base-devel sudo nodejs npm
+rm -rf "$work"; mkdir -p "$work/repo"
+prof=$work/profile repo=$work/repo
+
+# 1. Official baseline profile (boot loaders matching this archiso version) + our files on top.
+cp -r /usr/share/archiso/configs/baseline "$prof"
+rm -rf "$prof/airootfs"
+cp -r "$here/profile/." "$prof"
+sed -i -e 's|archisobasedir=%INSTALL_DIR%|& cow_spacesize=4G|' -e 's|Arch Linux|altimit|g' \
+  "$prof"/efiboot/loader/entries/*.conf "$prof"/syslinux/*.cfg "$prof"/grub/*.cfg
+
+# 2. AUR packages into a local repo (makepkg refuses to run as root).
+id builder &> /dev/null || useradd -m builder
+echo 'builder ALL=(ALL) NOPASSWD: /usr/bin/pacman' > /etc/sudoers.d/builder
+chown builder "$repo"
+while read -r pkg; do
+  [[ -z $pkg || $pkg == \#* ]] && continue
+  sudo -u builder bash -euc '
+    cd ~ && rm -rf "$1" && git clone -q --depth 1 "https://aur.archlinux.org/$1.git" && cd "$1"
+    for k in keys/pgp/*.asc; do [[ -f $k ]] && gpg -q --import "$k"; done
+    for k in $(sed -n "s/^\s*validpgpkeys = //p" .SRCINFO); do
+      gpg -q --list-keys "$k" &> /dev/null || gpg -q --keyserver hkps://keyserver.ubuntu.com --recv-keys "$k"
+    done
+    makepkg -s --noconfirm --needed
+    cp ./*.pkg.tar.zst "$2/"' _ "$pkg" "$repo"
+done < "$here/aur-packages.txt"
+repo-add -q "$repo/altimit.db.tar.gz" "$repo"/*.pkg.tar.zst
+printf '\n[altimit]\nSigLevel = Optional TrustAll\nServer = file://%s\n' "$repo" >> "$prof/pacman.conf"
+
+# 3. Claude Code and EAS CLI, baked into the read-only system.
+npm install -g --prefix "$prof/airootfs/usr/local" @anthropic-ai/claude-code eas-cli
+
+# 4. Build.
+mkarchiso -v -r -w "$work/mkarchiso" -o "$here/out" "$prof"
+chown -R --reference="$here" "$here/out"
+ls -lh "$here"/out/*.iso

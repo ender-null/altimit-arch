@@ -1,0 +1,17 @@
+[Unit]
+Description=Restore the home folder from the Ventoy stick (and save it at shutdown)
+RequiresMountsFor=/home
+Wants=mnt-ventoy.mount
+After=mnt-ventoy.mount systemd-sysusers.service
+Before=display-manager.service systemd-user-sessions.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/bin/altimit restore
+ExecStop=/usr/local/bin/altimit save --all --quiet
+TimeoutStartSec=infinity
+TimeoutStopSec=15min
+
+[Install]
+WantedBy=graphical.target

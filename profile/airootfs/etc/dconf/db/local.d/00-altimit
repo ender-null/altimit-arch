@@ -1,0 +1,18 @@
+[org/gnome/desktop/interface]
+color-scheme='prefer-dark'
+
+[org/gnome/desktop/input-sources]
+sources=[('xkb', 'es')]
+
+[org/gnome/shell]
+favorite-apps=['google-chrome.desktop', 'code.desktop', 'org.gnome.Console.desktop', 'org.gnome.Nautilus.desktop', 'discord.desktop', 'spotify.desktop', 'org.mozilla.Thunderbird.desktop', 'altimit-save.desktop']
+welcome-dialog-last-shown-version='999'
+
+[org/gnome/desktop/screensaver]
+lock-enabled=false
+
+[org/gnome/settings-daemon/plugins/power]
+sleep-inactive-ac-type='nothing'
+
+[org/gnome/software]
+download-updates=false

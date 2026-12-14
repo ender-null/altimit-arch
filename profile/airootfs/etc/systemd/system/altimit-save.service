@@ -1,0 +1,9 @@
+[Unit]
+Description=Save the home folder to the Ventoy stick if it changed
+ConditionPathExists=!/run/altimit/no-save
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/altimit save --quiet
+Nice=10
+IOSchedulingClass=idle

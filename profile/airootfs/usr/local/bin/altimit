@@ -1,0 +1,175 @@
+#!/usr/bin/env bash
+# altimit: keep the RAM home folder as one encrypted archive on the Ventoy stick.
+# The stick writes ~8 MB/s and is much slower still with many small files,
+# so every save is a single big sequential write.
+#
+#   altimit save           save the home folder if it changed (the timer runs this every 15 min)
+#   altimit save --all     also save the npm/yarn/pnpm caches (runs at shutdown and from "Save to USB")
+#   altimit status         list the saves on the stick
+#   altimit restore        boot only: ask the passphrase and unpack the latest save
+set -Eeuo pipefail
+umask 077
+
+USER_NAME=${ALTIMIT_USER:-ender}
+HOME_DIR=${ALTIMIT_HOME:-/home/$USER_NAME}
+SKEL=${ALTIMIT_SKEL:-/etc/skel}
+VENTOY=${ALTIMIT_VENTOY:-/mnt/ventoy}
+SAVE_DIR=$VENTOY/altimit/save
+STATE=${ALTIMIT_STATE:-/run/altimit}           # RAM only: passphrase, lock, last saved checksums
+NOTICE=${ALTIMIT_NOTICE:-/run/altimit-notice}  # shown to the user at login
+KEEP=3                                         # saves kept per archive: .0 newest .. .2 oldest
+
+# Package caches: saved separately and only with --all, so packages download once.
+CACHES=(./.npm/_cacache ./.cache/yarn ./.cache/pnpm ./.local/share/pnpm/store)
+# Never saved: rebuildable or cache. Patterns without "./" match at any depth.
+EXCLUDES=(./.cache ./.local/share/Trash ./.config/discord/Cache ./.config/Code/Cache
+  node_modules .next .expo .gradle .turbo .parcel-cache
+  'Code Cache' GPUCache DawnCache DawnGraphiteCache DawnWebGPUCache GrShaderCache ShaderCache
+  CachedData CachedExtensionVSIXs 'Service Worker/CacheStorage')
+
+[[ $EUID == 0 || -n ${ALTIMIT_TEST:-} ]] || exec sudo "$0" "$@"
+
+notify() { # notify-send args...
+  echo "altimit: ${*: -1}" >&2
+  local uid bus
+  uid=$(id -u "$USER_NAME" 2>/dev/null) || return 0
+  bus=/run/user/$uid/bus
+  [[ -S $bus ]] && runuser -u "$USER_NAME" -- env DBUS_SESSION_BUS_ADDRESS="unix:path=$bus" \
+    notify-send -a Altimit "$@" 2>/dev/null || true
+}
+
+crypt() {
+  gpg --homedir "$STATE/gnupg" --batch --quiet --yes --pinentry-mode loopback \
+    --passphrase-file "$STATE/passphrase" "$@"
+}
+
+pack_home() {
+  local rc=0 e ex=()
+  for e in "${EXCLUDES[@]}" "${CACHES[@]}"; do ex+=(--exclude="$e"); done
+  tar -C "$HOME_DIR" --one-file-system --sort=name --numeric-owner \
+    --warning=no-file-changed --warning=no-file-removed --warning=no-file-ignored \
+    "${ex[@]}" -cf - . || rc=$?
+  (( rc <= 1 ))  # 1 = a file changed while read (e.g. Chrome's profile): the archive is still good
+}
+
+present_caches() { local c; for c in "${CACHES[@]}"; do [[ -e $HOME_DIR/$c ]] && echo "$c"; done; true; }
+
+pack_caches() {
+  local rc=0 have
+  mapfile -t have < <(present_caches)
+  tar -C "$HOME_DIR" --sort=name --numeric-owner --warning=no-file-changed --warning=no-file-removed \
+    -cf - "${have[@]}" || rc=$?
+  (( rc <= 1 ))
+}
+
+remember_sum() { "$2" | sha256sum | cut -d' ' -f1 > "$STATE/$1.sum"; }
+
+save_one() { # name pack-function
+  local name=$1 fn=$2 sum i tmp=$SAVE_DIR/.$1.tmp
+  sum=$("$fn" | sha256sum | cut -d' ' -f1)
+  if [[ -e $STATE/$name.sum && $(< "$STATE/$name.sum") == "$sum" ]]; then echo "$name: unchanged"; return; fi
+  "$fn" | zstd -q -T0 -3 | crypt --symmetric --cipher-algo AES256 --compress-algo none > "$tmp"
+  sync "$tmp"
+  crypt --decrypt < "$tmp" | zstd -qt  # never replace a good save with a broken one
+  for (( i = KEEP - 1; i > 0; i-- )); do
+    [[ -e $SAVE_DIR/$name.$((i - 1)).gpg ]] && mv -f "$SAVE_DIR/$name.$((i - 1)).gpg" "$SAVE_DIR/$name.$i.gpg"
+  done
+  mv -f "$tmp" "$SAVE_DIR/$name.0.gpg"
+  echo "$sum" > "$STATE/$name.sum"
+  echo "$name: saved ($(du -h "$SAVE_DIR/$name.0.gpg" | cut -f1))"
+}
+
+save() {
+  local all= quiet=
+  for a in "$@"; do case $a in --all) all=1 ;; --quiet) quiet=1 ;; esac; done
+  if [[ -e $STATE/no-save ]]; then
+    notify -u critical "Saving is off" "$(cat "$NOTICE" 2>/dev/null)"; exit 1
+  fi
+  trap 'notify -u critical "Save FAILED" "Your latest changes are only in RAM. Run: altimit save"' ERR
+  [[ -n ${ALTIMIT_TEST:-} ]] || mountpoint -q "$VENTOY" || { echo "Ventoy partition is not mounted" >&2; false; }
+  exec 9> "$STATE/lock"
+  flock 9
+  mkdir -p "$SAVE_DIR"
+  save_one home pack_home
+  if [[ -n $all && -n $(present_caches) ]]; then save_one caches pack_caches; fi
+  [[ -n $quiet ]] || notify "Saved to USB" "Home folder saved to the stick."
+}
+
+ask() { # prompt
+  if [[ -n ${ALTIMIT_PASSPHRASE+x} ]]; then printf '%s\n' "$ALTIMIT_PASSPHRASE"; return; fi
+  systemd-ask-password --timeout=0 "$1"
+}
+
+unpack() { # archive dest
+  crypt --decrypt < "$1" | zstd -dq | tar -C "$2" --numeric-owner -xpf -
+}
+
+fresh_home() {
+  rm -rf "$HOME_DIR"
+  cp -a "$SKEL" "$HOME_DIR"
+  chown -R "$USER_NAME:" "$HOME_DIR"
+  chmod 700 "$HOME_DIR"
+}
+
+disable_saving() { # message
+  touch "$STATE/no-save"
+  printf '%s\n' "$1" > "$NOTICE"
+  chmod 644 "$NOTICE"
+  echo "altimit: $1" >&2
+}
+
+restore() {
+  local try f a b
+  mkdir -p "$STATE/gnupg"
+  rm -f "$NOTICE" "$STATE/no-save"
+  [[ -n ${ALTIMIT_TEST:-} ]] || passwd -d "$USER_NAME" > /dev/null  # live system: empty password + autologin
+
+  if [[ -z ${ALTIMIT_TEST:-} ]] && ! mountpoint -q "$VENTOY"; then
+    fresh_home
+    disable_saving "The Ventoy partition could not be mounted, so nothing is saved this session. See the README (VTOY_LINUX_REMOUNT)."
+    return
+  fi
+
+  if [[ ! -e $SAVE_DIR/home.0.gpg ]]; then  # first boot
+    while :; do
+      a=$(ask "Choose a passphrase to encrypt your saves:")
+      b=$(ask "Type it again:")
+      [[ -n $a && $a == "$b" ]] && break
+    done
+    printf '%s\n' "$a" > "$STATE/passphrase"
+    fresh_home
+    return
+  fi
+
+  for try in 1 2 3; do
+    ask "Altimit passphrase:" > "$STATE/passphrase"
+    for f in "$SAVE_DIR"/home.{0..2}.gpg; do
+      [[ -e $f ]] || continue
+      rm -rf "$HOME_DIR.new"; mkdir -p "$HOME_DIR.new"
+      if unpack "$f" "$HOME_DIR.new" 2>/dev/null; then
+        rm -rf "$HOME_DIR"; mv "$HOME_DIR.new" "$HOME_DIR"
+        [[ $f == */home.0.gpg ]] || echo "altimit: newest save unreadable, restored $(basename "$f")" >&2
+        if [[ -e $SAVE_DIR/caches.0.gpg ]]; then
+          unpack "$SAVE_DIR/caches.0.gpg" "$HOME_DIR" 2>/dev/null && remember_sum caches pack_caches || true
+        fi
+        remember_sum home pack_home  # so the first timer run doesn't rewrite an unchanged home
+        return
+      fi
+    done
+  done
+  rm -rf "$HOME_DIR.new"
+  fresh_home
+  disable_saving "Wrong passphrase or unreadable saves: you have an empty home and saving is off, so your saves stay untouched. Reboot to try again."
+}
+
+status() {
+  ls -lh "$SAVE_DIR" 2>/dev/null || echo "No saves yet."
+  if [[ -e $STATE/no-save ]]; then echo "Saving is OFF: $(cat "$NOTICE")"; fi
+}
+
+case ${1:-} in
+  save) shift; save "$@" ;;
+  restore) restore ;;
+  status) status ;;
+  *) sed -n '2,10s/^# \{0,1\}//p' "$0"; exit 1 ;;
+esac

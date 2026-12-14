@@ -1,0 +1,4 @@
+# Home lives in RAM; `altimit` saves it to the stick as one archive.
+tmpfs         /home        tmpfs  size=75%,mode=0755  0 0
+# The Ventoy data partition: ISOs, Documents and the saves.
+LABEL=Ventoy  /mnt/ventoy  exfat  noatime,nofail,uid=1000,gid=1000,fmask=0133,dmask=0022,x-systemd.device-timeout=10s  0 0

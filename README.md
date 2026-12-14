@@ -1,0 +1,54 @@
+# altimit
+
+A custom Arch Linux live ISO for coding from a Ventoy USB stick. It runs entirely in RAM: a trimmed GNOME, VS Code, Chrome, Claude Code, Node/npm/yarn/pnpm, Discord, Spotify, Thunderbird, Inkscape, GIMP and adb.
+
+Your home folder is in RAM too. `altimit` saves it to the stick as **one encrypted archive**, because the stick reads fast (140 MB/s) but writes slowly (8 MB/s), and writing many small files is slower still.
+
+## Build (on an x86_64 machine)
+
+```sh
+sudo ./build.sh          # on Arch Linux
+./build.sh --docker      # on any x86_64 Linux with Docker
+```
+
+The ISO ends up in `out/`. It should be under 4 GB, so machines with enough RAM load it fully into memory at boot (`copytoram=auto`). Check the size, because above 4 GB that stops happening.
+
+## Prepare the stick (once)
+
+1. Copy `out/altimit-*.iso` to the Ventoy partition.
+2. Create `ventoy/ventoy.json` on the Ventoy partition, so the running system can write to its own stick:
+   ```json
+   { "control": [ { "VTOY_LINUX_REMOUNT": "1" } ] }
+   ```
+   If `ventoy.json` already exists, add that line to its `control` list.
+3. Boot the stick and pick the altimit ISO.
+
+## Daily use
+
+- **First boot:** you're asked to choose a passphrase. It encrypts your saves, so a lost stick doesn't expose your logins.
+- **Every boot:** type the passphrase. Your home folder is unpacked into RAM and you're logged in.
+- **Saving** happens:
+  - every 15 minutes, but only if something changed;
+  - at shutdown, including the npm/yarn/pnpm caches;
+  - when you click **Save to USB** in the dock, or run `altimit save --all`.
+- Run `altimit status` to see the saves. The last 3 are kept in `altimit/save/` on the stick.
+- **Never saved:** `node_modules`, `.next`, `.expo`, `.gradle`, `.turbo` and other caches. Run `npm install` again after a reboot; it's quick because the package cache *is* saved.
+- `~/Ventoy` is the stick's data partition. Put documents there to open them from any computer.
+- For big builds, open the host PC's disk in Files (*Other Locations*) and work there.
+- `pacman -S` works, but only until the next reboot. To keep a package, add it to `profile/packages.x86_64` and rebuild.
+- Claude Code doesn't update itself. Rebuild the ISO to get a newer version.
+- Android: use `adb` with a real phone, Expo Go, or `eas build` (cloud builds).
+
+## If something goes wrong
+
+- **"Saving is off" at login:** either the passphrase was wrong three times, or the Ventoy partition couldn't be mounted (check step 2 above). Your existing saves aren't touched. Reboot to try again.
+- **The newest save is broken:** the restore falls back to the previous one automatically.
+- **Power cut:** you lose whatever changed since the last save, at most 15 minutes. `git push` is still your real backup.
+
+## Layout
+
+- `build.sh`: builds the AUR apps, then runs `mkarchiso` on the official `baseline` profile with `profile/` laid on top.
+- `profile/packages.x86_64`: everything installed. `aur-packages.txt`: the apps that come from the AUR.
+- `profile/airootfs/`: files copied into the system. The save tool is `usr/local/bin/altimit`.
+- `profile/airootfs/usr/local/share/applications/`: apps hidden from the menu. To hide another, add `<name>.desktop` here containing `NoDisplay=true`; the name must match the one in `/usr/share/applications`.
+- `test/altimit-selftest.sh`: checks save, restore, rotation and wrong-passphrase handling.

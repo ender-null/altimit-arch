@@ -1,0 +1,53 @@
+#!/usr/bin/env bash
+# Self-check for the altimit save/restore tool. Needs GNU tar, zstd and gpg; runs in a throwaway dir.
+#   docker run --rm -v "$PWD:/src" debian:stable-slim bash -c \
+#     'apt-get update -qq && apt-get install -qq -y zstd gnupg >/dev/null && /src/test/altimit-selftest.sh'
+set -euo pipefail
+tool=$(cd "$(dirname "$0")/.." && pwd)/profile/airootfs/usr/local/bin/altimit
+t=$(mktemp -d)
+export ALTIMIT_TEST=1 ALTIMIT_USER=$(id -un) ALTIMIT_HOME=$t/home ALTIMIT_SKEL=$t/skel \
+  ALTIMIT_VENTOY=$t/ventoy ALTIMIT_STATE=$t/run ALTIMIT_NOTICE=$t/notice ALTIMIT_PASSPHRASE=secret
+saves=$t/ventoy/altimit/save
+ok() { echo "ok - $1"; }  # checks run under set -e: a failed check stops the script
+
+mkdir -p "$t/skel" "$t/ventoy"; echo skel > "$t/skel/.profile"
+
+"$tool" restore                                  # first boot: no saves yet -> fresh home
+[[ -f $t/home/.profile ]]; ok "first boot copies skel"
+
+mkdir -p "$t/home/code/app/node_modules/x" "$t/home/code/app/build" "$t/home/.npm/_cacache" "$t/home/.cache/junk"
+echo 'console.log(1)' > "$t/home/code/app/index.js"
+echo keep > "$t/home/code/app/build/out.txt"
+echo dep > "$t/home/code/app/node_modules/x/i.js"
+echo cached > "$t/home/.npm/_cacache/blob"
+"$tool" save --all --quiet
+[[ -f $saves/home.0.gpg && -f $saves/caches.0.gpg ]]; ok "save writes home and caches archives"
+zstd -dq < "$saves/home.0.gpg" > /dev/null 2>&1 && exit 1; ok "archive is encrypted"
+
+[[ $("$tool" save --quiet) == "home: unchanged" ]]; ok "unchanged home is not rewritten"
+
+echo 'console.log(2)' > "$t/home/code/app/index.js"; "$tool" save --quiet
+echo 'console.log(3)' > "$t/home/code/app/index.js"; "$tool" save --quiet
+echo 'console.log(4)' > "$t/home/code/app/index.js"; "$tool" save --quiet
+[[ -f $saves/home.2.gpg && ! -e $saves/home.3.gpg ]]; ok "keeps exactly 3 saves"
+
+rm -rf "$t/home" "$t/run"                         # reboot: RAM is gone
+"$tool" restore
+[[ $(< "$t/home/code/app/index.js") == 'console.log(4)' ]]; ok "restore brings back the latest save"
+[[ -f $t/home/code/app/build/out.txt ]]; ok "a folder named build is kept"
+[[ ! -e $t/home/code/app/node_modules && ! -e $t/home/.cache/junk ]]; ok "node_modules and .cache are left out"
+[[ -f $t/home/.npm/_cacache/blob ]]; ok "package caches are restored"
+[[ $("$tool" save --quiet) == "home: unchanged" ]]; ok "no rewrite right after restore"
+
+echo garbage > "$saves/home.0.gpg"; rm -rf "$t/home" "$t/run"
+"$tool" restore 2>/dev/null
+[[ $(< "$t/home/code/app/index.js") == 'console.log(3)' ]]; ok "corrupt newest save falls back to the previous one"
+
+rm -rf "$t/home" "$t/run"
+ALTIMIT_PASSPHRASE=wrong "$tool" restore 2>/dev/null
+[[ -e $t/run/no-save && -f $t/home/.profile ]]; ok "wrong passphrase: empty home, saving off"
+before=$(sha256sum "$saves"/home.*.gpg)
+"$tool" save --quiet 2>/dev/null && exit 1; [[ $(sha256sum "$saves"/home.*.gpg) == "$before" ]]; ok "saves untouched while saving is off"
+
+rm -rf "$t"
+echo "all passed"

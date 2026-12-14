@@ -1,0 +1,5 @@
+[Desktop Entry]
+Type=Application
+Name=Altimit notice
+Exec=sh -c 'test -s /run/altimit-notice && notify-send -u critical -a Altimit "Saving is off" "$(cat /run/altimit-notice)"'
+NoDisplay=true
