@@ -42,6 +42,8 @@ printf '\n[altimit]\nSigLevel = Optional TrustAll\nServer = file://%s\n' "$repo"
 
 # 3. Claude Code and EAS CLI, baked into the read-only system.
 npm install -g --allow-scripts=@anthropic-ai/claude-code --prefix "$prof/airootfs/usr/local" @anthropic-ai/claude-code eas-cli
+# npm running as root can leave the commands without the executable bit.
+for l in "$prof"/airootfs/usr/local/bin/*; do [[ -L $l ]] && chmod 755 "$(readlink -f "$l")"; done
 
 # 4. Build.
 mkarchiso -v -r -w "$work/mkarchiso" -o "$here/out" "$prof"
