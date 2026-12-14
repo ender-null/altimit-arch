@@ -42,8 +42,11 @@ printf '\n[altimit]\nSigLevel = Optional TrustAll\nServer = file://%s\n' "$repo"
 
 # 3. Claude Code and EAS CLI, baked into the read-only system.
 npm install -g --allow-scripts=@anthropic-ai/claude-code --prefix "$prof/airootfs/usr/local" @anthropic-ai/claude-code eas-cli
-# npm running as root can leave the commands without the executable bit.
+# mkarchiso copies airootfs with modes reset and only restores paths listed in file_permissions,
+# so list every executable npm installed (plus the command targets, which npm may leave 644).
 for l in "$prof"/airootfs/usr/local/bin/*; do [[ -L $l ]] && chmod 755 "$(readlink -f "$l")"; done
+find "$prof/airootfs/usr/local/lib/node_modules" -type f -perm /111 -printf '/usr/local/lib/node_modules/%P\n' |
+  sed 's/.*/file_permissions+=(["&"]="0:0:755")/' >> "$prof/profiledef.sh"
 
 # 4. Build.
 mkarchiso -v -r -w "$work/mkarchiso" -o "$here/out" "$prof"
