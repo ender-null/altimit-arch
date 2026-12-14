@@ -4,14 +4,14 @@
 #   ./build.sh --docker      on any x86_64 Linux with Docker
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
-work=/tmp/altimit-work
+work=$here/work  # on disk: /tmp is often a small RAM disk and the build needs ~20 GB
 
 if [[ ${1:-} == --docker ]]; then
   exec docker run --rm --privileged -v "$here:/src" archlinux:latest /src/build.sh
 fi
 [[ $EUID == 0 ]] || { echo "Run as root (sudo ./build.sh) or use ./build.sh --docker" >&2; exit 1; }
 
-pacman -Syu --needed --noconfirm archiso git base-devel sudo nodejs npm
+pacman -Syu --needed --noconfirm archiso grub git base-devel sudo nodejs npm
 rm -rf "$work"; mkdir -p "$work/repo"
 prof=$work/profile repo=$work/repo
 
@@ -41,9 +41,10 @@ repo-add -q "$repo/altimit.db.tar.gz" "$repo"/*.pkg.tar.zst
 printf '\n[altimit]\nSigLevel = Optional TrustAll\nServer = file://%s\n' "$repo" >> "$prof/pacman.conf"
 
 # 3. Claude Code and EAS CLI, baked into the read-only system.
-npm install -g --prefix "$prof/airootfs/usr/local" @anthropic-ai/claude-code eas-cli
+npm install -g --allow-scripts=@anthropic-ai/claude-code --prefix "$prof/airootfs/usr/local" @anthropic-ai/claude-code eas-cli
 
 # 4. Build.
 mkarchiso -v -r -w "$work/mkarchiso" -o "$here/out" "$prof"
 chown -R --reference="$here" "$here/out"
+rm -rf "$work"
 ls -lh "$here"/out/*.iso
