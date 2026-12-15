@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Self-check for the altimit save/restore tool. Needs GNU tar, zstd and gpg; runs in a throwaway dir.
 #   docker run --rm -v "$PWD:/src" debian:stable-slim bash -c \
-#     'apt-get update -qq && apt-get install -qq -y zstd gnupg >/dev/null && /src/test/altimit-selftest.sh'
+#     'apt-get update -qq && apt-get install -qq -y zstd gnupg git >/dev/null && /src/test/altimit-selftest.sh'
 set -euo pipefail
 tool=$(cd "$(dirname "$0")/.." && pwd)/profile/airootfs/usr/local/bin/altimit
 t=$(mktemp -d)
@@ -18,6 +18,10 @@ mkdir -p "$t/skel" "$t/ventoy"; echo skel > "$t/skel/.profile"
 mkdir -p "$t/home/code/app/node_modules/x" "$t/home/code/app/build" "$t/home/.npm/_cacache" "$t/home/.cache/junk"
 echo 'console.log(1)' > "$t/home/code/app/index.js"
 echo keep > "$t/home/code/app/build/out.txt"
+# A git repo: ignored build output is left out, the same names are kept when git doesn't ignore them.
+r="$t/home/code/repo"; mkdir -p "$r/dist" "$r/android/app/build" "$r/src/build" "$r/app/[id]/out" "$r/app/i/out" "$r/data"
+git init -q "$r"; printf '/dist\n/android\n.env\n/data\n/app/\\[id\\]/out\n' > "$r/.gitignore"
+for f in dist/a android/app/build/a android/app/keep src/build/keep 'app/[id]/out/a' app/i/out/keep data/keep .env; do echo x > "$r/$f"; done
 echo dep > "$t/home/code/app/node_modules/x/i.js"
 echo cached > "$t/home/.npm/_cacache/blob"
 mkdir -m 700 "$t/wifi"; echo psk=pw > "$t/wifi/My Net.nmconnection"; chmod 600 "$t/wifi/My Net.nmconnection"
@@ -46,6 +50,9 @@ rm -rf "$t/home" "$t/run" "$t/wifi"               # reboot: RAM is gone
 [[ $(< "$t/home/code/app/index.js") == 'console.log(4)' ]]; ok "restore brings back the latest save"
 [[ -f $t/home/code/app/build/out.txt ]]; ok "a folder named build is kept"
 [[ ! -e $t/home/code/app/node_modules && ! -e $t/home/.cache/junk ]]; ok "node_modules and .cache are left out"
+r=$t/home/code/repo
+[[ ! -e $r/dist && ! -e $r/android/app/build && ! -e "$r/app/[id]/out" ]]; ok "build output that git ignores is left out"
+[[ -f $r/android/app/keep && -f $r/src/build/keep && -f $r/app/i/out/keep && -f $r/data/keep && -f $r/.env && -d $r/.git ]]; ok "source, .env, data folders and git history are kept"
 [[ -f $t/home/.npm/_cacache/blob ]]; ok "package caches are restored"
 [[ $(stat -c %a "$t/wifi/My Net.nmconnection") == 600 && $(< "$t/wifi/My Net.nmconnection") == psk=pw ]]; ok "Wi-Fi passwords are restored, readable only by their owner"
 [[ $("$tool" save --quiet) == $'home: unchanged\nwifi: unchanged' ]]; ok "no rewrite right after restore"
