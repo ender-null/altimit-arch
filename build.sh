@@ -39,6 +39,9 @@ while read -r pkg; do
       sed -i "s/groupadd \"/groupadd -g 1500 \"/" 1password.install
       sed -i "s/^\( *POLICY_OWNERS\)=.*/\1=unix-user:ender/" PKGBUILD
       grep -q "groupadd -g 1500" 1password.install && grep -q "POLICY_OWNERS=unix-user:ender" PKGBUILD
+    elif [[ $1 == 1password-cli ]]; then
+      sed -i "s/groupadd onepassword-cli/groupadd -g 1501 onepassword-cli/" 1password-cli.install
+      grep -q "groupadd -g 1501" 1password-cli.install
     fi
     makepkg -s --noconfirm --needed
     cp ./*.pkg.tar.zst "$2/"' _ "$pkg" "$repo"

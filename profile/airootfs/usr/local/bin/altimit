@@ -152,6 +152,12 @@ new_passphrase() {
     [[ -n $a && $a == "$b" ]] && break
   done
   printf '%s\n' "$a" > "$STATE/passphrase"
+  set_login_password
+}
+
+# The login password protects what 1Password unlocks with "system authentication", so it can't stay empty.
+set_login_password() {
+  [[ -n ${ALTIMIT_TEST:-} ]] || printf '%s:%s\n' "$USER_NAME" "$(< "$STATE/passphrase")" | chpasswd
 }
 
 unpack() { # archive dest
@@ -176,7 +182,7 @@ restore() {
   local try f
   mkdir -p "$STATE/gnupg"
   rm -f "$NOTICE" "$STATE/no-save"
-  [[ -n ${ALTIMIT_TEST:-} ]] || passwd -d "$USER_NAME" > /dev/null  # live system: empty password + autologin
+  [[ -n ${ALTIMIT_TEST:-} ]] || passwd -d "$USER_NAME" > /dev/null  # until the passphrase is known
 
   if [[ -z ${ALTIMIT_TEST:-} ]] && ! mountpoint -q "$VENTOY"; then
     fresh_home
@@ -197,6 +203,7 @@ restore() {
       rm -rf "$HOME_DIR.new"; mkdir -p "$HOME_DIR.new"
       if unpack "$f" "$HOME_DIR.new" 2>/dev/null; then
         rm -rf "$HOME_DIR"; mv "$HOME_DIR.new" "$HOME_DIR"
+        set_login_password
         [[ $f == */home.0.gpg ]] || echo "altimit: newest save unreadable, restored $(basename "$f")" >&2
         if [[ -e $SAVE_DIR/caches.0.gpg ]]; then
           unpack "$SAVE_DIR/caches.0.gpg" "$HOME_DIR" 2>/dev/null && remember_sum caches pack_caches || true

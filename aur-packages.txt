@@ -2,5 +2,6 @@ google-chrome
 visual-studio-code-bin
 spotify
 1password
+1password-cli
 oh-my-zsh-git
 gnome-shell-extension-dash-to-dock

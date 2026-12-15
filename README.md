@@ -20,7 +20,7 @@ The ISO ends up in `out/`. It should be under 4 GB, so machines with enough RAM 
 
 ## Daily use
 
-- **First boot:** you're asked to choose a passphrase. It encrypts your saves, so a lost stick doesn't expose your logins.
+- **First boot:** you're asked to choose a passphrase. It encrypts your saves, so a lost stick doesn't expose your logins. It's also your login password, for when you log out or an app asks for it.
 - **Every boot:** type the passphrase. Your home folder and Wi-Fi passwords are unpacked into RAM and you're logged in.
 - **Saving** happens:
   - every 15 minutes, but only if something changed;
@@ -36,6 +36,7 @@ The ISO ends up in `out/`. It should be under 4 GB, so machines with enough RAM 
 - Claude Code doesn't update itself. Rebuild the ISO to get a newer version.
 - `yarn` and `pnpm` switch to the version in a project's `packageManager` field. Without one, `yarn` is Yarn Classic.
 - GNOME extensions (dock, desktop icons, tray icons, memory use, Caffeine) are on by default. Turn them off or on with `gnome-extensions disable <name>` / `enable <name>`; `gnome-extensions list` shows the names.
+- **SSH keys and secrets from 1Password:** in 1Password's settings, turn on *Security > Unlock using system authentication*, then *Developer > Use the SSH agent* and *Integrate with 1Password CLI*. `ssh` and `git` then use your 1Password keys, and `op run --env-file=.env -- npm start` fills in `op://` references without writing secrets to disk.
 - The shell is zsh with Oh My Zsh, set up in `~/.zshrc`. Put your own plugins and themes in `~/.config/oh-my-zsh`.
 - Android: use `adb` and `scrcpy` with a real phone, Expo Go, or `eas build` (cloud builds).
 
