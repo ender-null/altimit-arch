@@ -179,7 +179,11 @@ new_passphrase() {
 
 # The login password protects what 1Password unlocks with "system authentication", so it can't stay empty.
 set_login_password() {
-  [[ -n ${ALTIMIT_TEST:-} ]] || printf '%s:%s\n' "$USER_NAME" "$(< "$STATE/passphrase")" | chpasswd
+  [[ -z ${ALTIMIT_TEST:-} ]] || return 0
+  printf '%s:%s\n' "$USER_NAME" "$(< "$STATE/passphrase")" | chpasswd
+  # GDM's automatic login (pam_gdm) reads this key to unlock the GNOME login keyring, where gh and others keep logins.
+  printf %s "$(< "$STATE/passphrase")" | keyctl padd user cryptsetup @u > /dev/null ||
+    echo "altimit: the login keyring will ask for your passphrase" >&2
 }
 
 unpack() { # archive dest
