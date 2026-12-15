@@ -29,6 +29,7 @@ The ISO ends up in `out/`. It should be under 4 GB, so machines with enough RAM 
 - Run `altimit status` to see the saves. The last 3 are kept in `altimit/save/` on the stick.
 - **Never saved:** `node_modules`, `.next`, `.expo`, `.gradle`, `.turbo` and other caches. Run `npm install` again after a reboot; it's quick because the package cache *is* saved.
 - **Containers:** Docker works, but its images, containers and volumes live in RAM and are gone after a reboot. Keep database files in a project folder instead (`-v ./data:/var/lib/...`).
+- **Torrents and other big downloads:** your Downloads folder is in RAM and goes into every save. In Fragments' preferences, set the download folder to one on the stick (`/mnt/ventoy/Torrents`) or on another disk.
 - `~/Ventoy` is the stick's data partition. Put documents there to open them from any computer.
 - For big builds, open the host PC's disk in Files (*Other Locations*) and work there.
 - `sudo pacman -Sy <package>` works, but only until the next reboot. To keep a package, add it to `profile/packages.x86_64` and rebuild.
