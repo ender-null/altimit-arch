@@ -21,8 +21,13 @@ disable-overview-on-startup=true
 show-trash=false
 show-mounts=false
 
+# Lock after 10 minutes idle and after sleep; the altimit passphrase unlocks it.
+[org/gnome/desktop/session]
+idle-delay=uint32 600
+
 [org/gnome/desktop/screensaver]
-lock-enabled=false
+lock-enabled=true
+lock-delay=uint32 0
 
 [org/gnome/settings-daemon/plugins/power]
 sleep-inactive-ac-type='nothing'
