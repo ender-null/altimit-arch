@@ -1,0 +1,11 @@
+# remove from airootfs!
+[Trigger]
+Operation = Install
+Type = Package
+Target = pacman-mirrorlist
+
+[Action]
+Description = Enabling the worldwide pacman mirrors...
+When = PostTransaction
+Depends = sed
+Exec = /usr/bin/sed -i -E "s~^#(Server = https://(geo|fastly)\.mirror\.pkgbuild\.com/)~\1~" /etc/pacman.d/mirrorlist

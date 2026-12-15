@@ -1,0 +1,13 @@
+[Unit]
+Description=Create the pacman keyring, so packages can be installed
+# Made at boot, not at build time: a keyring in the ISO would share its private key.
+ConditionPathExists=!/etc/pacman.d/gnupg/trustdb.gpg
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/bin/pacman-key --init
+ExecStart=/usr/bin/pacman-key --populate
+
+[Install]
+WantedBy=multi-user.target

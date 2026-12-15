@@ -30,7 +30,7 @@ The ISO ends up in `out/`. It should be under 4 GB, so machines with enough RAM 
 - **Never saved:** `node_modules`, `.next`, `.expo`, `.gradle`, `.turbo` and other caches. Run `npm install` again after a reboot; it's quick because the package cache *is* saved.
 - `~/Ventoy` is the stick's data partition. Put documents there to open them from any computer.
 - For big builds, open the host PC's disk in Files (*Other Locations*) and work there.
-- `pacman -S` works, but only until the next reboot. To keep a package, add it to `profile/packages.x86_64` and rebuild.
+- `sudo pacman -Sy <package>` works, but only until the next reboot. To keep a package, add it to `profile/packages.x86_64` and rebuild.
 - Claude Code doesn't update itself. Rebuild the ISO to get a newer version.
 - Android: use `adb` with a real phone, Expo Go, or `eas build` (cloud builds).
 
