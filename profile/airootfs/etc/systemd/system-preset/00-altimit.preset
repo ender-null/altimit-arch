@@ -1,0 +1,3 @@
+# NetworkManager runs the network. systemd would also enable networkd on every boot (each one is a
+# "first boot" here), and its wait-online service then blocks Docker for two minutes.
+disable systemd-networkd*
