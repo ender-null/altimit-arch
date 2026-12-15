@@ -5,7 +5,7 @@ color-scheme='prefer-dark'
 sources=[('xkb', 'es')]
 
 [org/gnome/shell]
-favorite-apps=['google-chrome.desktop', 'com.microsoft.VSCode.desktop', 'org.gnome.Console.desktop', 'org.gnome.Nautilus.desktop', 'discord.desktop', 'spotify.desktop', 'org.mozilla.Thunderbird.desktop', 'altimit-save.desktop']
+favorite-apps=['google-chrome.desktop', 'com.microsoft.VSCode.desktop', 'org.gnome.Console.desktop', 'org.gnome.Nautilus.desktop', 'discord.desktop', 'spotify.desktop', 'org.gnome.Evolution.desktop', 'altimit-save.desktop']
 welcome-dialog-last-shown-version='999'
 enabled-extensions=['appindicatorsupport@rgcjonas.gmail.com', 'caffeine@patapon.info', 'dash-to-dock@micxgx.gmail.com', 'ding@rastersoft.com', 'Vitals@CoreCoding.com']
 

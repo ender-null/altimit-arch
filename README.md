@@ -1,6 +1,6 @@
 # altimit
 
-A custom Arch Linux live ISO for coding from a Ventoy USB stick. It runs entirely in RAM: a trimmed GNOME, VS Code, Chrome, Claude Code, Node/npm/yarn/pnpm, 1Password, Discord, Spotify, Thunderbird, Inkscape, GIMP and adb.
+A custom Arch Linux live ISO for coding from a Ventoy USB stick. It runs entirely in RAM: a trimmed GNOME, VS Code, Chrome, Claude Code, Node/npm/yarn/pnpm, 1Password, Discord, Spotify, Evolution, Inkscape, GIMP and adb.
 
 Your home folder is in RAM too. `altimit` saves it to the stick as **one encrypted archive**, because the stick reads fast (140 MB/s) but writes slowly (8 MB/s), and writing many small files is slower still.
 
