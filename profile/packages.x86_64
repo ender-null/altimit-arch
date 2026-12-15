@@ -94,6 +94,9 @@ eza
 direnv
 mkcert
 uv
+docker
+docker-compose
+docker-buildx
 # Android: the SDK is left out (too big, and Gradle must be able to write to it)
 jdk17-openjdk
 scrcpy

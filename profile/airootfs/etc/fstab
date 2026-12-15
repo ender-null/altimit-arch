@@ -3,3 +3,6 @@ tmpfs         /home        tmpfs  size=75%,mode=0755  0 0
 # The Ventoy data partition: ISOs, Documents and the saves. Not LABEL=Ventoy: that also matches
 # the raw partition (/dev/sda1), which Ventoy keeps locked, and which one wins is random.
 /dev/mapper/VentoyPart  /mnt/ventoy  exfat  noatime,nofail,uid=1000,gid=1000,fmask=0133,dmask=0022,x-systemd.device-timeout=10s  0 0
+# Docker can't store layers on the live system's overlay, so it gets its own RAM (used only as it fills).
+tmpfs  /var/lib/docker      tmpfs  size=50%,mode=0710  0 0
+tmpfs  /var/lib/containerd  tmpfs  size=50%,mode=0700  0 0
