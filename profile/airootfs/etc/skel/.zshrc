@@ -8,7 +8,8 @@ zstyle ':omz:update' mode disabled
 
 ZSH_THEME=robbyrussell
 # sudo: Esc Esc adds sudo. extract: `x file.zip`. fzf: Ctrl+R history, Ctrl+T files. zoxide: `z folder`.
-plugins=(git sudo extract fzf zoxide)
+# eza: better `ls`. direnv: loads a project's .envrc.
+plugins=(git sudo extract fzf zoxide eza direnv)
 source $ZSH/oh-my-zsh.sh
 
 source /usr/share/zsh/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh  # right arrow accepts

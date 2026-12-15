@@ -84,6 +84,19 @@ jq
 android-tools
 rsync
 nano
+wget
+lazygit
+git-delta
+tmux
+btop
+bat
+eza
+direnv
+mkcert
+uv
+# Android: the SDK is left out (too big, and Gradle must be able to write to it)
+jdk17-openjdk
+scrcpy
 zsh
 oh-my-zsh-git
 zsh-autosuggestions
