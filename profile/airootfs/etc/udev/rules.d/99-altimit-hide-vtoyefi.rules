@@ -1,0 +1,2 @@
+# Ventoy boots from this partition: keep it out of Files and off the desktop.
+SUBSYSTEM=="block", ENV{ID_FS_LABEL}=="VTOYEFI", ENV{UDISKS_IGNORE}="1"
