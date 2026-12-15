@@ -15,13 +15,8 @@ The ISO ends up in `out/`. It should be under 4 GB, so machines with enough RAM 
 
 ## Prepare the stick (once)
 
-1. Copy `out/altimit-*.iso` to the Ventoy partition.
-2. Create `ventoy/ventoy.json` on the Ventoy partition, so the running system can write to its own stick:
-   ```json
-   { "control": [ { "VTOY_LINUX_REMOUNT": "1" } ] }
-   ```
-   If `ventoy.json` already exists, add that line to its `control` list.
-3. Boot the stick and pick the altimit ISO.
+1. Install Ventoy 1.1.18 or newer on the stick (or update it), then copy `out/altimit-*.iso` to the Ventoy partition. Older versions don't reliably provide `/dev/mapper/VentoyPart`, [the device altimit mounts](https://www.ventoy.net/en/doc_linux_remount.html) to save to its own stick.
+2. Boot the stick and pick the altimit ISO.
 
 ## Daily use
 
