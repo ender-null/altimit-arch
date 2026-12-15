@@ -33,6 +33,7 @@ The ISO ends up in `out/`. It should be under 4 GB, so machines with enough RAM 
 - For big builds, open the host PC's disk in Files (*Other Locations*) and work there.
 - `sudo pacman -Sy <package>` works, but only until the next reboot. To keep a package, add it to `profile/packages.x86_64` and rebuild.
 - Claude Code doesn't update itself. Rebuild the ISO to get a newer version.
+- `yarn` and `pnpm` switch to the version in a project's `packageManager` field. Without one, `yarn` is Yarn Classic.
 - The shell is zsh with Oh My Zsh, set up in `~/.zshrc`. Put your own plugins and themes in `~/.config/oh-my-zsh`.
 - Android: use `adb` and `scrcpy` with a real phone, Expo Go, or `eas build` (cloud builds).
 

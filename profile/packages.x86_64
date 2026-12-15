@@ -77,6 +77,7 @@ nodejs
 npm
 yarn
 pnpm
+corepack
 python
 ripgrep
 fd

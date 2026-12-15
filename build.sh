@@ -53,6 +53,9 @@ npm install -g --allow-scripts=@anthropic-ai/claude-code --prefix "$prof/airootf
 for l in "$prof"/airootfs/usr/local/bin/*; do [[ -L $l ]] && chmod 755 "$(readlink -f "$l")"; done
 find "$prof/airootfs/usr/local/lib/node_modules" -type f -perm /111 -printf '/usr/local/lib/node_modules/%P\n' |
   sed 's/.*/file_permissions+=(["&"]="0:0:755")/' >> "$prof/profiledef.sh"
+# `yarn` goes through Corepack, so each project gets the version it pins (pnpm does this by itself).
+# Added after the loop above: these links only resolve inside the ISO.
+for c in yarn yarnpkg; do ln -s "/usr/lib/node_modules/corepack/dist/$c.js" "$prof/airootfs/usr/local/bin/$c"; done
 
 # 4. Build.
 mkarchiso -v -r -w "$work/mkarchiso" -o "$here/out" "$prof"
