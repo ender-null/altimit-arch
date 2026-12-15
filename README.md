@@ -26,7 +26,7 @@ The ISO ends up in `out/`. It should be under 4 GB, so machines with enough RAM 
   - every 15 minutes, but only if something changed;
   - at shutdown, including the npm/yarn/pnpm caches;
   - when you click **Save to USB** in the dock, or run `altimit save --all`.
-- Run `altimit status` to see the saves. The last 3 are kept in `altimit/save/` on the stick.
+- Run `altimit status` to see the saves. Three are kept in `altimit/save/` on the stick: the latest two, and the last one from an earlier day. `altimit open 2` unpacks that one into `/tmp`, to get a deleted file back.
 - **Never saved:** `node_modules`, `.next`, `.expo`, `.gradle`, `.turbo` and other caches. Run `npm install` again after a reboot; it's quick because the package cache *is* saved.
 - **Containers:** Docker works, but its images, containers and volumes live in RAM and are gone after a reboot. Keep database files in a project folder instead (`-v ./data:/var/lib/...`).
 - **Torrents and other big downloads:** your Downloads folder is in RAM and goes into every save. Fragments downloads to `Torrents` on the stick instead; the stick is slow to write, so pick another disk in its preferences for very big files.

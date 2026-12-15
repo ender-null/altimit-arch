@@ -6,6 +6,7 @@
 #   altimit save           save the home folder and Wi-Fi passwords if it changed (the timer runs this every 15 min)
 #   altimit save --all     also save the npm/yarn/pnpm caches (runs at shutdown and from "Save to USB")
 #   altimit status         list the saves on the stick
+#   altimit open [0|1|2]   unpack a save into /tmp to get files back (0 newest, 2 from an earlier day)
 #   altimit restore        boot only: ask the passphrase and unpack the latest save
 set -Eeuo pipefail
 umask 077
@@ -14,11 +15,11 @@ USER_NAME=${ALTIMIT_USER:-ender}
 HOME_DIR=${ALTIMIT_HOME:-/home/$USER_NAME}
 SKEL=${ALTIMIT_SKEL:-/etc/skel}
 VENTOY=${ALTIMIT_VENTOY:-/mnt/ventoy}
+# Three saves are kept per archive: .0 newest, .1 the one before, .2 the last one from an earlier day.
 SAVE_DIR=$VENTOY/altimit/save
 WIFI_DIR=${ALTIMIT_WIFI:-/etc/NetworkManager/system-connections}
 STATE=${ALTIMIT_STATE:-/run/altimit}           # RAM only: passphrase, lock, last saved checksums
 NOTICE=${ALTIMIT_NOTICE:-/run/altimit-notice}  # shown to the user at login
-KEEP=3                                         # saves kept per archive: .0 newest .. .2 oldest
 
 # Package caches: saved separately and only with --all, so packages download once.
 CACHES=(./.npm/_cacache ./.cache/yarn ./.yarn/berry ./.cache/pnpm ./.local/share/pnpm/store
@@ -87,16 +88,25 @@ restore_wifi() {
 
 remember_sum() { "$2" | sha256sum | cut -d' ' -f1 > "$STATE/$1.sum"; }
 
+from_today() { [[ $(date -r "$1" +%F) == "$(date +%F)" ]]; }
+
+rotate() { # archive path without .N.gpg; makes room for a new .0
+  local s=$1
+  # .1 moves to .2, unless that would replace an earlier day's save with one from today.
+  if [[ -e $s.1.gpg ]] && ! { [[ -e $s.2.gpg ]] && from_today "$s.1.gpg" && ! from_today "$s.2.gpg"; }; then
+    mv -f "$s.1.gpg" "$s.2.gpg"
+  fi
+  if [[ -e $s.0.gpg ]]; then mv -f "$s.0.gpg" "$s.1.gpg"; fi
+}
+
 save_one() { # name pack-function
-  local name=$1 fn=$2 sum i tmp=$SAVE_DIR/.$1.tmp
+  local name=$1 fn=$2 sum tmp=$SAVE_DIR/.$1.tmp
   sum=$("$fn" | sha256sum | cut -d' ' -f1)
   if [[ -e $STATE/$name.sum && $(< "$STATE/$name.sum") == "$sum" ]]; then echo "$name: unchanged"; return; fi
   "$fn" | zstd -q -T0 -3 | crypt --symmetric --cipher-algo AES256 --compress-algo none > "$tmp"
   sync "$tmp"
   crypt --decrypt < "$tmp" | zstd -qt  # never replace a good save with a broken one
-  for (( i = KEEP - 1; i > 0; i-- )); do
-    [[ -e $SAVE_DIR/$name.$((i - 1)).gpg ]] && mv -f "$SAVE_DIR/$name.$((i - 1)).gpg" "$SAVE_DIR/$name.$i.gpg"
-  done
+  rotate "$SAVE_DIR/$name"
   mv -f "$tmp" "$SAVE_DIR/$name.0.gpg"
   echo "$sum" > "$STATE/$name.sum"
   echo "$name: saved ($(du -h "$SAVE_DIR/$name.0.gpg" | cut -f1))"
@@ -202,6 +212,16 @@ restore() {
   disable_saving "Wrong passphrase or unreadable saves: you have an empty home and saving is off, so your saves stay untouched. Reboot to try again."
 }
 
+open_save() { # [0|1|2]
+  local n=${1:-0} dest=${ALTIMIT_OPEN:-/tmp}/altimit-save-${1:-0}
+  [[ $n == [012] && -e $SAVE_DIR/home.$n.gpg ]] || { echo "No such save. See: altimit status" >&2; exit 1; }
+  [[ -s $STATE/passphrase ]] || { echo "The passphrase isn't loaded in this session." >&2; exit 1; }
+  [[ ! -e $dest ]] || { echo "$dest already exists; delete it first." >&2; exit 1; }
+  mkdir "$dest"
+  unpack "$SAVE_DIR/home.$n.gpg" "$dest"
+  echo "Save from $(date -r "$SAVE_DIR/home.$n.gpg" '+%F %H:%M') unpacked in $dest (RAM: gone after a reboot)"
+}
+
 status() {
   ls -lh "$SAVE_DIR" 2>/dev/null || echo "No saves yet."
   if [[ -e $STATE/no-save ]]; then echo "Saving is OFF: $(cat "$NOTICE")"; fi
@@ -211,5 +231,6 @@ case ${1:-} in
   save) shift; save "$@" ;;
   restore) restore ;;
   status) status ;;
-  *) sed -n '2,10s/^# \{0,1\}//p' "$0"; exit 1 ;;
+  open) open_save "${2:-0}" ;;
+  *) sed -n '2,11s/^# \{0,1\}//p' "$0"; exit 1 ;;
 esac

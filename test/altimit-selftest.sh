@@ -6,7 +6,7 @@ set -euo pipefail
 tool=$(cd "$(dirname "$0")/.." && pwd)/profile/airootfs/usr/local/bin/altimit
 t=$(mktemp -d)
 export ALTIMIT_TEST=1 ALTIMIT_USER=$(id -un) ALTIMIT_HOME=$t/home ALTIMIT_SKEL=$t/skel \
-  ALTIMIT_VENTOY=$t/ventoy ALTIMIT_STATE=$t/run ALTIMIT_WIFI=$t/wifi ALTIMIT_NOTICE=$t/notice ALTIMIT_PASSPHRASE=secret
+  ALTIMIT_VENTOY=$t/ventoy ALTIMIT_STATE=$t/run ALTIMIT_WIFI=$t/wifi ALTIMIT_NOTICE=$t/notice ALTIMIT_PASSPHRASE=secret ALTIMIT_OPEN=$t
 saves=$t/ventoy/altimit/save
 ok() { echo "ok - $1"; }  # checks run under set -e: a failed check stops the script
 
@@ -31,6 +31,15 @@ echo 'console.log(2)' > "$t/home/code/app/index.js"; "$tool" save --quiet
 echo 'console.log(3)' > "$t/home/code/app/index.js"; "$tool" save --quiet
 echo 'console.log(4)' > "$t/home/code/app/index.js"; "$tool" save --quiet
 [[ -f $saves/home.2.gpg && ! -e $saves/home.3.gpg ]]; ok "keeps exactly 3 saves"
+
+# An earlier day's save survives any number of saves today.
+touch -d yesterday "$saves/home.0.gpg"; yesterday=$(sha256sum < "$saves/home.0.gpg")
+for i in 5 6 7 8; do echo "console.log($i)" > "$t/home/code/app/index.js"; "$tool" save --quiet; done
+[[ $(sha256sum < "$saves/home.2.gpg") == "$yesterday" ]]; ok "keeps the last save from an earlier day"
+"$tool" open 2 > /dev/null; [[ $(< "$t/altimit-save-2/code/app/index.js") == 'console.log(4)' ]]; ok "open unpacks an older save"
+touch -d '2 days ago' "$saves/home.2.gpg"; touch -d yesterday "$saves/home.1.gpg" "$saves/home.0.gpg"; newest=$(sha256sum < "$saves/home.0.gpg")
+for i in 3 4; do echo "console.log($i)" > "$t/home/code/app/index.js"; "$tool" save --quiet; done
+[[ $(sha256sum < "$saves/home.2.gpg") == "$newest" ]]; ok "the next day, it moves on to the latest one from the day before"
 
 rm -rf "$t/home" "$t/run" "$t/wifi"               # reboot: RAM is gone
 "$tool" restore
