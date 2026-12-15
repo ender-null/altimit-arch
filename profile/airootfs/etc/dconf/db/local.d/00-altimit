@@ -7,6 +7,19 @@ sources=[('xkb', 'es')]
 [org/gnome/shell]
 favorite-apps=['google-chrome.desktop', 'com.microsoft.VSCode.desktop', 'org.gnome.Console.desktop', 'org.gnome.Nautilus.desktop', 'discord.desktop', 'spotify.desktop', 'org.mozilla.Thunderbird.desktop', 'altimit-save.desktop']
 welcome-dialog-last-shown-version='999'
+enabled-extensions=['appindicatorsupport@rgcjonas.gmail.com', 'caffeine@patapon.info', 'dash-to-dock@micxgx.gmail.com', 'ding@rastersoft.com', 'Vitals@CoreCoding.com']
+
+# Memory use in the top bar: everything here lives in RAM. No lookups of the public IP address.
+[org/gnome/shell/extensions/vitals]
+hot-sensors=['_memory_usage_']
+include-public-ip=false
+
+# Start at the desktop, not in the overview: the dock is always reachable now.
+[org/gnome/shell/extensions/dash-to-dock]
+disable-overview-on-startup=true
+# The desktop already shows these two.
+show-trash=false
+show-mounts=false
 
 [org/gnome/desktop/screensaver]
 lock-enabled=false

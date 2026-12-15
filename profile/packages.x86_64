@@ -21,6 +21,11 @@ gnome-control-center
 gnome-keyring
 gnome-backgrounds
 gnome-tweaks
+gnome-shell-extension-appindicator
+gnome-shell-extension-caffeine
+gnome-shell-extension-dash-to-dock
+gnome-shell-extension-desktop-icons-ng
+gnome-shell-extension-vitals
 gnome-software
 xdg-desktop-portal-gnome
 xdg-user-dirs-gtk
@@ -58,7 +63,7 @@ exfatprogs
 flatpak
 libnotify
 
-# Apps (google-chrome, visual-studio-code-bin, spotify, 1password, oh-my-zsh-git come from aur-packages.txt)
+# Apps (google-chrome, visual-studio-code-bin, spotify, 1password, oh-my-zsh-git, dash-to-dock come from aur-packages.txt)
 google-chrome
 visual-studio-code-bin
 spotify
