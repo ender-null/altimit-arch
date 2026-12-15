@@ -20,7 +20,8 @@ The ISO ends up in `out/`. It should be under 4 GB, so machines with enough RAM 
 
 ## Daily use
 
-- **First boot:** you're asked to choose a passphrase. It encrypts your saves, so a lost stick doesn't expose your logins. It's also your login password: it unlocks the screen, which locks after 10 minutes idle and after sleep.
+- **First boot:** you're asked to choose a passphrase. It encrypts your saves, so a lost stick doesn't expose your logins. It's also your login password at first: it unlocks the screen, which locks after 10 minutes idle and after sleep.
+- **A separate login password:** run `passwd` (without `sudo`) or use GNOME Settings. It changes your login and the GNOME keyring; the passphrase stays for saves only, and you still only type the passphrase at boot. The password is kept inside the encrypted save.
 - **Every boot:** type the passphrase. Your home folder and Wi-Fi passwords are unpacked into RAM and you're logged in.
 - **Saving** happens:
   - every 30 minutes, but only if something changed;

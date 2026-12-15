@@ -13,6 +13,7 @@ umask 077
 
 USER_NAME=${ALTIMIT_USER:-ender}
 HOME_DIR=${ALTIMIT_HOME:-/home/$USER_NAME}
+LOGIN_PASSWORD=$HOME_DIR/.config/altimit/login-password  # root only, so it travels inside the encrypted save
 SKEL=${ALTIMIT_SKEL:-/etc/skel}
 VENTOY=${ALTIMIT_VENTOY:-/mnt/ventoy}
 # Three saves are kept per archive: .0 newest, .1 the one before, .2 the last one from an earlier day.
@@ -177,13 +178,25 @@ new_passphrase() {
   set_login_password
 }
 
-# The login password protects what 1Password unlocks with "system authentication", so it can't stay empty.
+# The login password is the passphrase until the user changes it with passwd. It can't stay empty: it protects
+# what 1Password unlocks with "system authentication".
 set_login_password() {
-  [[ -z ${ALTIMIT_TEST:-} ]] || return 0
-  printf '%s:%s\n' "$USER_NAME" "$(< "$STATE/passphrase")" | chpasswd
+  local pass
+  pass=$(cat "$LOGIN_PASSWORD" 2>/dev/null) || pass=$(< "$STATE/passphrase")
+  printf '%s:%s\n' "$USER_NAME" "$pass" | chpasswd
   # GDM's automatic login (pam_gdm) reads this key to unlock the GNOME login keyring, where gh and others keep logins.
-  printf %s "$(< "$STATE/passphrase")" | keyctl padd user cryptsetup @u > /dev/null ||
-    echo "altimit: the login keyring will ask for your passphrase" >&2
+  printf %s "$pass" | keyctl padd user cryptsetup @u > /dev/null ||
+    echo "altimit: the login keyring will ask for your password" >&2
+}
+
+remember_login() { # run by PAM when a password changes (see /etc/pam.d/passwd); the new one is on stdin
+  local pass tmp
+  [[ ${PAM_USER:-} == "$USER_NAME" ]] || return 0
+  IFS= read -r -d '' pass || [[ -n $pass ]]
+  mkdir -p "${LOGIN_PASSWORD%/*}"
+  tmp=$(mktemp "$LOGIN_PASSWORD.XXXX")
+  printf %s "$pass" > "$tmp"
+  mv -f "$tmp" "$LOGIN_PASSWORD"
 }
 
 unpack() { # archive dest
@@ -263,6 +276,7 @@ status() {
 case ${1:-} in
   save) shift; save "$@" ;;
   restore) restore ;;
+  remember-login) remember_login ;;
   status) status ;;
   open) open_save "${2:-0}" ;;
   *) sed -n '2,11s/^# \{0,1\}//p' "$0"; exit 1 ;;

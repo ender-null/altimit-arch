@@ -10,10 +10,15 @@ export ALTIMIT_TEST=1 ALTIMIT_USER=$(id -un) ALTIMIT_HOME=$t/home ALTIMIT_SKEL=$
 saves=$t/ventoy/altimit/save
 ok() { echo "ok - $1"; }  # checks run under set -e: a failed check stops the script
 
+# Stand-ins that record the login password instead of changing it.
+mkdir "$t/bin"; printf '#!/bin/sh\ncat > "%s"\n' "$t/login" > "$t/bin/chpasswd"; printf '#!/bin/sh\ncat > "%s"\n' "$t/key" > "$t/bin/keyctl"
+chmod +x "$t/bin/"*; export PATH=$t/bin:$PATH
+
 mkdir -p "$t/skel" "$t/ventoy"; echo skel > "$t/skel/.profile"
 
 "$tool" restore                                  # first boot: no saves yet -> fresh home
 [[ -f $t/home/.profile ]]; ok "first boot copies skel"
+[[ $(< "$t/login") == "$ALTIMIT_USER:secret" && $(< "$t/key") == secret ]]; ok "the login password starts as the passphrase"
 
 mkdir -p "$t/home/code/app/node_modules/x" "$t/home/code/app/build" "$t/home/.npm/_cacache" "$t/home/.cache/junk"
 echo 'console.log(1)' > "$t/home/code/app/index.js"
@@ -42,11 +47,15 @@ for i in 5 6 7 8; do echo "console.log($i)" > "$t/home/code/app/index.js"; "$too
 [[ $(sha256sum < "$saves/home.2.gpg") == "$yesterday" ]]; ok "keeps the last save from an earlier day"
 "$tool" open 2 > /dev/null; [[ $(< "$t/altimit-save-2/code/app/index.js") == 'console.log(4)' ]]; ok "open unpacks an older save"
 touch -d '2 days ago' "$saves/home.2.gpg"; touch -d yesterday "$saves/home.1.gpg" "$saves/home.0.gpg"; newest=$(sha256sum < "$saves/home.0.gpg")
+printf 'my pass:word' | PAM_USER=$ALTIMIT_USER "$tool" remember-login   # what passwd runs
+printf other | PAM_USER=someone-else "$tool" remember-login
+[[ $(stat -c %a "$t/home/.config/altimit/login-password") == 600 ]]; ok "a new login password is kept, readable only by its owner"
 for i in 3 4; do echo "console.log($i)" > "$t/home/code/app/index.js"; "$tool" save --quiet; done
 [[ $(sha256sum < "$saves/home.2.gpg") == "$newest" ]]; ok "the next day, it moves on to the latest one from the day before"
 
 rm -rf "$t/home" "$t/run" "$t/wifi"               # reboot: RAM is gone
 "$tool" restore
+[[ $(< "$t/login") == "$ALTIMIT_USER:my pass:word" && $(< "$t/key") == 'my pass:word' ]]; ok "a separate login password comes back; the passphrase still opens the save"
 [[ $(< "$t/home/code/app/index.js") == 'console.log(4)' ]]; ok "restore brings back the latest save"
 [[ -f $t/home/code/app/build/out.txt ]]; ok "a folder named build is kept"
 [[ ! -e $t/home/code/app/node_modules && ! -e $t/home/.cache/junk ]]; ok "node_modules and .cache are left out"
