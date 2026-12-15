@@ -119,6 +119,43 @@ zsh-syntax-highlighting
 fzf
 zoxide
 
+# Everyday command line
+zip
+7zip
+unrar
+tree
+ncdu
+man-db
+man-pages
+strace
+hyperfine
+yq
+imagemagick
+# Network
+inetutils
+bind
+whois
+mtr
+nmap
+iperf3
+socat
+xh
+sshfs
+mosh
+postgresql-libs
+# Disks and rescue
+usbutils
+smartmontools
+nvme-cli
+gparted
+testdisk
+ddrescue
+ntfs-3g
+dosfstools
+btrfs-progs
+# Lets adb reach phones without root
+android-udev
+
 # altimit save tool
 zstd
 gnupg
