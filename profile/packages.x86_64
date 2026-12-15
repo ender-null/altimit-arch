@@ -58,7 +58,7 @@ exfatprogs
 flatpak
 libnotify
 
-# Apps (google-chrome, visual-studio-code-bin, spotify, 1password come from aur-packages.txt)
+# Apps (google-chrome, visual-studio-code-bin, spotify, 1password, oh-my-zsh-git come from aur-packages.txt)
 google-chrome
 visual-studio-code-bin
 spotify
@@ -84,6 +84,13 @@ jq
 android-tools
 rsync
 nano
+zsh
+oh-my-zsh-git
+zsh-autosuggestions
+zsh-completions
+zsh-syntax-highlighting
+fzf
+zoxide
 
 # altimit save tool
 zstd

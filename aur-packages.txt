@@ -2,3 +2,4 @@ google-chrome
 visual-studio-code-bin
 spotify
 1password
+oh-my-zsh-git
