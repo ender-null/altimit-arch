@@ -3,7 +3,7 @@
 # The stick writes ~8 MB/s and is much slower still with many small files,
 # so every save is a single big sequential write.
 #
-#   altimit save           save the home folder if it changed (the timer runs this every 15 min)
+#   altimit save           save the home folder and Wi-Fi passwords if it changed (the timer runs this every 15 min)
 #   altimit save --all     also save the npm/yarn/pnpm caches (runs at shutdown and from "Save to USB")
 #   altimit status         list the saves on the stick
 #   altimit restore        boot only: ask the passphrase and unpack the latest save
@@ -15,6 +15,7 @@ HOME_DIR=${ALTIMIT_HOME:-/home/$USER_NAME}
 SKEL=${ALTIMIT_SKEL:-/etc/skel}
 VENTOY=${ALTIMIT_VENTOY:-/mnt/ventoy}
 SAVE_DIR=$VENTOY/altimit/save
+WIFI_DIR=${ALTIMIT_WIFI:-/etc/NetworkManager/system-connections}
 STATE=${ALTIMIT_STATE:-/run/altimit}           # RAM only: passphrase, lock, last saved checksums
 NOTICE=${ALTIMIT_NOTICE:-/run/altimit-notice}  # shown to the user at login
 KEEP=3                                         # saves kept per archive: .0 newest .. .2 oldest
@@ -62,6 +63,27 @@ pack_caches() {
   (( rc <= 1 ))
 }
 
+# Nothing to save until there is a network, or a saved one to replace.
+have_wifi() { compgen -G "$WIFI_DIR/*" > /dev/null || [[ -e $SAVE_DIR/wifi.0.gpg ]]; }
+
+pack_wifi() { tar -C "$WIFI_DIR" --sort=name --numeric-owner -cf - .; }
+
+restore_wifi() {
+  local f
+  for f in "$SAVE_DIR"/wifi.{0..2}.gpg; do
+    [[ -e $f ]] || continue
+    rm -rf "$STATE/wifi"; mkdir -p "$STATE/wifi"
+    unpack "$f" "$STATE/wifi" 2>/dev/null || continue
+    mkdir -p "$WIFI_DIR"
+    cp -a "$STATE/wifi/." "$WIFI_DIR/"
+    rm -rf "$STATE/wifi"
+    remember_sum wifi pack_wifi
+    [[ -n ${ALTIMIT_TEST:-} ]] || timeout 10 nmcli connection reload 2>/dev/null || true  # NetworkManager may already be running
+    return 0
+  done
+  rm -rf "$STATE/wifi"
+}
+
 remember_sum() { "$2" | sha256sum | cut -d' ' -f1 > "$STATE/$1.sum"; }
 
 save_one() { # name pack-function
@@ -101,6 +123,7 @@ save() {
   flock 9
   mkdir -p "$SAVE_DIR"
   save_one home pack_home
+  if have_wifi; then save_one wifi pack_wifi; fi
   if [[ -n $all && -n $(present_caches) ]]; then save_one caches pack_caches; fi
   [[ -n $quiet ]] || notify "Saved to USB" "Home folder saved to the stick."
 }
@@ -167,6 +190,7 @@ restore() {
         if [[ -e $SAVE_DIR/caches.0.gpg ]]; then
           unpack "$SAVE_DIR/caches.0.gpg" "$HOME_DIR" 2>/dev/null && remember_sum caches pack_caches || true
         fi
+        restore_wifi || echo "altimit: Wi-Fi passwords could not be restored" >&2
         remember_sum home pack_home  # so the first timer run doesn't rewrite an unchanged home
         return
       fi

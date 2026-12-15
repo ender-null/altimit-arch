@@ -21,7 +21,7 @@ The ISO ends up in `out/`. It should be under 4 GB, so machines with enough RAM 
 ## Daily use
 
 - **First boot:** you're asked to choose a passphrase. It encrypts your saves, so a lost stick doesn't expose your logins.
-- **Every boot:** type the passphrase. Your home folder is unpacked into RAM and you're logged in.
+- **Every boot:** type the passphrase. Your home folder and Wi-Fi passwords are unpacked into RAM and you're logged in.
 - **Saving** happens:
   - every 15 minutes, but only if something changed;
   - at shutdown, including the npm/yarn/pnpm caches;

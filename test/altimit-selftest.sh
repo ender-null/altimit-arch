@@ -6,7 +6,7 @@ set -euo pipefail
 tool=$(cd "$(dirname "$0")/.." && pwd)/profile/airootfs/usr/local/bin/altimit
 t=$(mktemp -d)
 export ALTIMIT_TEST=1 ALTIMIT_USER=$(id -un) ALTIMIT_HOME=$t/home ALTIMIT_SKEL=$t/skel \
-  ALTIMIT_VENTOY=$t/ventoy ALTIMIT_STATE=$t/run ALTIMIT_NOTICE=$t/notice ALTIMIT_PASSPHRASE=secret
+  ALTIMIT_VENTOY=$t/ventoy ALTIMIT_STATE=$t/run ALTIMIT_WIFI=$t/wifi ALTIMIT_NOTICE=$t/notice ALTIMIT_PASSPHRASE=secret
 saves=$t/ventoy/altimit/save
 ok() { echo "ok - $1"; }  # checks run under set -e: a failed check stops the script
 
@@ -20,24 +20,26 @@ echo 'console.log(1)' > "$t/home/code/app/index.js"
 echo keep > "$t/home/code/app/build/out.txt"
 echo dep > "$t/home/code/app/node_modules/x/i.js"
 echo cached > "$t/home/.npm/_cacache/blob"
+mkdir -m 700 "$t/wifi"; echo psk=pw > "$t/wifi/My Net.nmconnection"; chmod 600 "$t/wifi/My Net.nmconnection"
 "$tool" save --all --quiet
-[[ -f $saves/home.0.gpg && -f $saves/caches.0.gpg ]]; ok "save writes home and caches archives"
+[[ -f $saves/home.0.gpg && -f $saves/caches.0.gpg && -f $saves/wifi.0.gpg ]]; ok "save writes home, caches and Wi-Fi archives"
 zstd -dq < "$saves/home.0.gpg" > /dev/null 2>&1 && exit 1; ok "archive is encrypted"
 
-[[ $("$tool" save --quiet) == "home: unchanged" ]]; ok "unchanged home is not rewritten"
+[[ $("$tool" save --quiet) == $'home: unchanged\nwifi: unchanged' ]]; ok "unchanged home and Wi-Fi are not rewritten"
 
 echo 'console.log(2)' > "$t/home/code/app/index.js"; "$tool" save --quiet
 echo 'console.log(3)' > "$t/home/code/app/index.js"; "$tool" save --quiet
 echo 'console.log(4)' > "$t/home/code/app/index.js"; "$tool" save --quiet
 [[ -f $saves/home.2.gpg && ! -e $saves/home.3.gpg ]]; ok "keeps exactly 3 saves"
 
-rm -rf "$t/home" "$t/run"                         # reboot: RAM is gone
+rm -rf "$t/home" "$t/run" "$t/wifi"               # reboot: RAM is gone
 "$tool" restore
 [[ $(< "$t/home/code/app/index.js") == 'console.log(4)' ]]; ok "restore brings back the latest save"
 [[ -f $t/home/code/app/build/out.txt ]]; ok "a folder named build is kept"
 [[ ! -e $t/home/code/app/node_modules && ! -e $t/home/.cache/junk ]]; ok "node_modules and .cache are left out"
 [[ -f $t/home/.npm/_cacache/blob ]]; ok "package caches are restored"
-[[ $("$tool" save --quiet) == "home: unchanged" ]]; ok "no rewrite right after restore"
+[[ $(stat -c %a "$t/wifi/My Net.nmconnection") == 600 && $(< "$t/wifi/My Net.nmconnection") == psk=pw ]]; ok "Wi-Fi passwords are restored, readable only by their owner"
+[[ $("$tool" save --quiet) == $'home: unchanged\nwifi: unchanged' ]]; ok "no rewrite right after restore"
 
 echo garbage > "$saves/home.0.gpg"; rm -rf "$t/home" "$t/run"
 "$tool" restore 2>/dev/null
