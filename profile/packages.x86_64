@@ -34,6 +34,18 @@ gvfs-mtp
 pipewire-pulse
 wireplumber
 
+# niri: an alternative session, with the apps its default config expects
+niri
+xwayland-satellite
+alacritty
+fuzzel
+waybar
+mako
+swaybg
+swaylock
+brightnessctl
+playerctl
+
 # GNOME apps
 nautilus
 gnome-console

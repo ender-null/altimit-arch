@@ -36,6 +36,7 @@ The ISO ends up in `out/`. It should be under 4 GB, so machines with enough RAM 
 - `sudo pacman -Sy <package>` works, but only until the next reboot. To keep a package, add it to `profile/packages.x86_64` and rebuild.
 - Claude Code doesn't update itself. Rebuild the ISO to get a newer version.
 - `yarn` and `pnpm` switch to the version in a project's `packageManager` field. Without one, `yarn` is Yarn Classic.
+- To try niri, log out, click your name, pick **Niri** from the gear menu and log in. `Super+Shift+/` lists its shortcuts. Every boot starts in GNOME.
 - GNOME extensions (dock, desktop icons, tray icons, memory use, Caffeine) are on by default. Turn them off or on with `gnome-extensions disable <name>` / `enable <name>`; `gnome-extensions list` shows the names.
 - **SSH keys and secrets from 1Password:** in 1Password's settings, turn on *Security > Unlock using system authentication*, then *Developer > Use the SSH agent* and *Integrate with 1Password CLI*. `ssh` and `git` then use your 1Password keys, and `op run --env-file=.env -- npm start` fills in `op://` references without writing secrets to disk.
 - The shell is zsh with Oh My Zsh, set up in `~/.zshrc`. Put your own plugins and themes in `~/.config/oh-my-zsh`.
