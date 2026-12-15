@@ -58,10 +58,11 @@ exfatprogs
 flatpak
 libnotify
 
-# Apps (google-chrome, visual-studio-code-bin, spotify come from aur-packages.txt)
+# Apps (google-chrome, visual-studio-code-bin, spotify, 1password come from aur-packages.txt)
 google-chrome
 visual-studio-code-bin
 spotify
+1password
 discord
 thunderbird
 inkscape
@@ -82,6 +83,7 @@ fd
 jq
 android-tools
 rsync
+nano
 
 # altimit save tool
 zstd

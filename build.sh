@@ -34,6 +34,12 @@ while read -r pkg; do
     for k in $(sed -n "s/^\s*validpgpkeys = //p" .SRCINFO); do
       gpg -q --list-keys "$k" &> /dev/null || gpg -q --keyserver hkps://keyserver.ubuntu.com --recv-keys "$k"
     done
+    if [[ $1 == 1password ]]; then
+      # Its group would take GID 1000, and its unlock policy would name the build user; both belong to ender.
+      sed -i "s/groupadd \"/groupadd -g 1500 \"/" 1password.install
+      sed -i "s/^\( *POLICY_OWNERS\)=.*/\1=unix-user:ender/" PKGBUILD
+      grep -q "groupadd -g 1500" 1password.install && grep -q "POLICY_OWNERS=unix-user:ender" PKGBUILD
+    fi
     makepkg -s --noconfirm --needed
     cp ./*.pkg.tar.zst "$2/"' _ "$pkg" "$repo"
 done < "$here/aur-packages.txt"
