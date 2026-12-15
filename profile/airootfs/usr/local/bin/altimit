@@ -26,7 +26,7 @@ NOTICE=${ALTIMIT_NOTICE:-/run/altimit-notice}  # shown to the user at login
 CACHES=(./.npm/_cacache ./.cache/yarn ./.yarn/berry ./.cache/pnpm ./.local/share/pnpm/store
   ./.local/share/pnpm/package-manager-store)
 # Never saved: rebuildable or cache. Patterns without "./" match at any depth.
-EXCLUDES=(./.cache ./.local/share/Trash ./.config/discord/Cache ./.config/Code/Cache
+EXCLUDES=(./.cache ./.vscode/extensions ./.local/share/Trash ./.config/discord/Cache ./.config/Code/Cache
   node_modules .next .expo .gradle .turbo .parcel-cache .nuxt .svelte-kit .angular .vite .cxx
   .venv __pycache__ .pytest_cache .mypy_cache .ruff_cache .tox
   'Code Cache' GPUCache DawnCache DawnGraphiteCache DawnWebGPUCache GrShaderCache ShaderCache
@@ -189,6 +189,13 @@ set_login_password() {
     echo "altimit: the login keyring will ask for your password" >&2
 }
 
+# VS Code's extensions aren't saved. With its last sync on record, Settings Sync would take them as uninstalled
+# and remove them from the account too; without it, it downloads them again.
+forget_vscode_sync() {
+  local db=$HOME_DIR/.config/Code/User/globalStorage/state.vscdb
+  [[ ! -e $db ]] || as_user sqlite3 "$db" "DELETE FROM ItemTable WHERE key = 'extensions.lastSyncUserData'"
+}
+
 remember_login() { # run by PAM when a password changes (see /etc/pam.d/passwd); the new one is on stdin
   local pass tmp
   [[ ${PAM_USER:-} == "$USER_NAME" ]] || return 0
@@ -243,6 +250,7 @@ restore() {
       if unpack "$f" "$HOME_DIR.new" 2>/dev/null; then
         rm -rf "$HOME_DIR"; mv "$HOME_DIR.new" "$HOME_DIR"
         set_login_password
+        forget_vscode_sync || echo "altimit: before opening VS Code, check Settings Sync: it may remove your extensions" >&2
         [[ $f == */home.0.gpg ]] || echo "altimit: newest save unreadable, restored $(basename "$f")" >&2
         if [[ -e $SAVE_DIR/caches.0.gpg ]]; then
           unpack "$SAVE_DIR/caches.0.gpg" "$HOME_DIR" 2>/dev/null && remember_sum caches pack_caches || true

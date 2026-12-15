@@ -28,7 +28,7 @@ The ISO ends up in `out/`. It should be under 4 GB, so machines with enough RAM 
   - at shutdown, including the npm/yarn/pnpm caches;
   - when you click **Save to USB** in the dock, or run `altimit save --all`.
 - Run `altimit status` to see the saves. Three are kept in `altimit/save/` on the stick: the latest two, and the last one from an earlier day. `altimit open 2` unpacks that one into `/tmp`, to get a deleted file back.
-- **Never saved:** dependencies and caches (`node_modules`, `.next`, `.expo`, `.gradle`, `.venv`...), and build output (`build`, `dist`, `out`, `target`, `Pods`...) where git ignores it. Source, `.env` files and git history are always saved. Run `npm install` again after a reboot; it's quick because the package cache *is* saved.
+- **Never saved:** dependencies and caches (`node_modules`, `.next`, `.expo`, `.gradle`, `.venv`...), and build output (`build`, `dist`, `out`, `target`, `Pods`...) where git ignores it. VS Code extensions aren't saved either: turn on Settings Sync and VS Code downloads them again. Source, `.env` files and git history are always saved. Run `npm install` again after a reboot; it's quick because the package cache *is* saved.
 - **Containers:** Docker works, but its images, containers and volumes live in RAM and are gone after a reboot. Keep database files in a project folder instead (`-v ./data:/var/lib/...`).
 - **Torrents and other big downloads:** your Downloads folder is in RAM and goes into every save. Fragments downloads to `Torrents` on the stick instead; the stick is slow to write, so pick another disk in its preferences for very big files.
 - `~/Ventoy` is the stick's data partition. Put documents there to open them from any computer.

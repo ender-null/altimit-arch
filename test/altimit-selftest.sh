@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Self-check for the altimit save/restore tool. Needs GNU tar, zstd and gpg; runs in a throwaway dir.
+# Self-check for the altimit save/restore tool. Needs GNU tar, zstd, gpg, git and sqlite3; runs in a throwaway dir.
 #   docker run --rm -v "$PWD:/src" debian:stable-slim bash -c \
-#     'apt-get update -qq && apt-get install -qq -y zstd gnupg git >/dev/null && /src/test/altimit-selftest.sh'
+#     'apt-get update -qq && apt-get install -qq -y zstd gnupg git sqlite3 >/dev/null && /src/test/altimit-selftest.sh'
 set -euo pipefail
 tool=$(cd "$(dirname "$0")/.." && pwd)/profile/airootfs/usr/local/bin/altimit
 t=$(mktemp -d)
@@ -28,6 +28,8 @@ r="$t/home/code/repo"; mkdir -p "$r/dist" "$r/android/app/build" "$r/src/build" 
 git init -q "$r"; printf '/dist\n/android\n.env\n/data\n/app/\\[id\\]/out\n' > "$r/.gitignore"
 for f in dist/a android/app/build/a android/app/keep src/build/keep 'app/[id]/out/a' app/i/out/keep data/keep .env; do echo x > "$r/$f"; done
 echo dep > "$t/home/code/app/node_modules/x/i.js"
+mkdir -p "$t/home/.vscode/extensions/x" "$t/home/.config/Code/User/globalStorage"; db=$t/home/.config/Code/User/globalStorage/state.vscdb
+sqlite3 "$db" "CREATE TABLE ItemTable (key TEXT, value); INSERT INTO ItemTable VALUES ('extensions.lastSyncUserData', 1), ('settings.lastSyncUserData', 1)"
 echo cached > "$t/home/.npm/_cacache/blob"
 mkdir -m 700 "$t/wifi"; echo psk=pw > "$t/wifi/My Net.nmconnection"; chmod 600 "$t/wifi/My Net.nmconnection"
 "$tool" save --all --quiet
@@ -59,6 +61,7 @@ rm -rf "$t/home" "$t/run" "$t/wifi"               # reboot: RAM is gone
 [[ $(< "$t/home/code/app/index.js") == 'console.log(4)' ]]; ok "restore brings back the latest save"
 [[ -f $t/home/code/app/build/out.txt ]]; ok "a folder named build is kept"
 [[ ! -e $t/home/code/app/node_modules && ! -e $t/home/.cache/junk ]]; ok "node_modules and .cache are left out"
+[[ ! -e $t/home/.vscode/extensions && $(sqlite3 "$db" "SELECT key FROM ItemTable") == settings.lastSyncUserData ]]; ok "VS Code extensions are left out, and Settings Sync will download them again"
 r=$t/home/code/repo
 [[ ! -e $r/dist && ! -e $r/android/app/build && ! -e "$r/app/[id]/out" ]]; ok "build output that git ignores is left out"
 [[ -f $r/android/app/keep && -f $r/src/build/keep && -f $r/app/i/out/keep && -f $r/data/keep && -f $r/.env && -d $r/.git ]]; ok "source, .env, data folders and git history are kept"

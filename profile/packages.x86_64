@@ -33,6 +33,7 @@ gvfs
 gvfs-mtp
 pipewire-pulse
 wireplumber
+
 # GNOME apps
 nautilus
 gnome-console
@@ -157,5 +158,6 @@ btrfs-progs
 android-udev
 
 # altimit save tool
+sqlite
 zstd
 gnupg
