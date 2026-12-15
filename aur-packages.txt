@@ -1,6 +1,6 @@
 google-chrome
 visual-studio-code-bin
-spotify
+riff-client
 1password
 1password-cli
 oh-my-zsh-git

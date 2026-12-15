@@ -76,13 +76,12 @@ exfatprogs
 flatpak
 libnotify
 
-# Apps (google-chrome, visual-studio-code-bin, spotify, 1password, 1password-cli, oh-my-zsh-git, dash-to-dock come from aur-packages.txt)
+# Apps (google-chrome, visual-studio-code-bin, riff-client, 1password, 1password-cli, oh-my-zsh-git, dash-to-dock come from aur-packages.txt)
 google-chrome
 visual-studio-code-bin
-spotify
+riff-client
 1password
 1password-cli
-discord
 evolution
 fractal
 fragments
