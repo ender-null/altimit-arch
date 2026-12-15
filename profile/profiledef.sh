@@ -4,7 +4,7 @@ iso_name="altimit"
 iso_label="ALTIMIT_$(date --date="@${SOURCE_DATE_EPOCH:-$(date +%s)}" +%Y%m)"
 iso_publisher="altimit"
 iso_application="altimit live dev system"
-iso_version="$(date --date="@${SOURCE_DATE_EPOCH:-$(date +%s)}" +%Y.%m.%d)"
+iso_version="$(date --date="@${SOURCE_DATE_EPOCH:-$(date +%s)}" +%Y.%m.%d-%H%M)"
 install_dir="arch"
 bootmodes=('bios.syslinux' 'uefi.grub')
 pacman_conf="pacman.conf"
