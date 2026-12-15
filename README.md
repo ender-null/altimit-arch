@@ -20,10 +20,10 @@ The ISO ends up in `out/`. It should be under 4 GB, so machines with enough RAM 
 
 ## Daily use
 
-- **First boot:** you're asked to choose a passphrase. It encrypts your saves, so a lost stick doesn't expose your logins. It's also your login password, for when you log out or an app asks for it.
+- **First boot:** you're asked to choose a passphrase. It encrypts your saves, so a lost stick doesn't expose your logins. It's also your login password: it unlocks the screen, which locks after 10 minutes idle and after sleep.
 - **Every boot:** type the passphrase. Your home folder and Wi-Fi passwords are unpacked into RAM and you're logged in.
 - **Saving** happens:
-  - every 15 minutes, but only if something changed;
+  - every 30 minutes, but only if something changed;
   - at shutdown, including the npm/yarn/pnpm caches;
   - when you click **Save to USB** in the dock, or run `altimit save --all`.
 - Run `altimit status` to see the saves. Three are kept in `altimit/save/` on the stick: the latest two, and the last one from an earlier day. `altimit open 2` unpacks that one into `/tmp`, to get a deleted file back.
@@ -44,7 +44,7 @@ The ISO ends up in `out/`. It should be under 4 GB, so machines with enough RAM 
 
 - **"Saving is off" at login:** either the passphrase was wrong three times, or the Ventoy partition couldn't be mounted (check the Ventoy version, step 1 above). Your existing saves aren't touched. Reboot to try again. If the stick has no saves yet, you can instead run `sudo mount /mnt/ventoy` and then `altimit save --all` in a terminal.
 - **The newest save is broken:** the restore falls back to the previous one automatically.
-- **Power cut:** you lose whatever changed since the last save, at most 15 minutes. `git push` is still your real backup.
+- **Power cut:** you lose whatever changed since the last save, at most 30 minutes. `git push` is still your real backup.
 
 ## Layout
 

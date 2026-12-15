@@ -3,7 +3,7 @@
 # The stick writes ~8 MB/s and is much slower still with many small files,
 # so every save is a single big sequential write.
 #
-#   altimit save           save the home folder and Wi-Fi passwords if it changed (the timer runs this every 15 min)
+#   altimit save           save the home folder and Wi-Fi passwords if it changed (the timer runs this every 30 min)
 #   altimit save --all     also save the npm/yarn/pnpm caches (runs at shutdown and from "Save to USB")
 #   altimit status         list the saves on the stick
 #   altimit open [0|1|2]   unpack a save into /tmp to get files back (0 newest, 2 from an earlier day)

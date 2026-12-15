@@ -1,9 +1,9 @@
 [Unit]
-Description=Save the home folder every 15 minutes
+Description=Save the home folder every 30 minutes
 
 [Timer]
-OnBootSec=15min
-OnUnitActiveSec=15min
+OnBootSec=30min
+OnUnitActiveSec=30min
 
 [Install]
 WantedBy=timers.target
