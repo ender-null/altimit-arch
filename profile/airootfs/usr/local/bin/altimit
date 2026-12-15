@@ -21,12 +21,13 @@ NOTICE=${ALTIMIT_NOTICE:-/run/altimit-notice}  # shown to the user at login
 KEEP=3                                         # saves kept per archive: .0 newest .. .2 oldest
 
 # Package caches: saved separately and only with --all, so packages download once.
-CACHES=(./.npm/_cacache ./.cache/yarn ./.yarn/berry ./.cache/pnpm ./.local/share/pnpm/store)
+CACHES=(./.npm/_cacache ./.cache/yarn ./.yarn/berry ./.cache/pnpm ./.local/share/pnpm/store
+  ./.local/share/pnpm/package-manager-store)
 # Never saved: rebuildable or cache. Patterns without "./" match at any depth.
 EXCLUDES=(./.cache ./.local/share/Trash ./.config/discord/Cache ./.config/Code/Cache
   node_modules .next .expo .gradle .turbo .parcel-cache
   'Code Cache' GPUCache DawnCache DawnGraphiteCache DawnWebGPUCache GrShaderCache ShaderCache
-  CachedData CachedExtensionVSIXs 'Service Worker/CacheStorage')
+  optimization_guide_model_store CachedData CachedExtensionVSIXs 'Service Worker/CacheStorage')
 
 [[ $EUID == 0 || -n ${ALTIMIT_TEST:-} ]] || exec sudo "$0" "$@"
 
