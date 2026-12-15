@@ -79,9 +79,19 @@ save_one() { # name pack-function
   echo "$name: saved ($(du -h "$SAVE_DIR/$name.0.gpg" | cut -f1))"
 }
 
+# Saving was turned off at boot, but the stick is mounted now and has no saves this home could replace.
+can_start_saving() {
+  [[ -n ${ALTIMIT_TEST:-} ]] || mountpoint -q "$VENTOY" || return 1
+  [[ -z $(compgen -G "$SAVE_DIR/*.gpg") ]]
+}
+
 save() {
   local all= quiet=
   for a in "$@"; do case $a in --all) all=1 ;; --quiet) quiet=1 ;; esac; done
+  if [[ -e $STATE/no-save && -z $quiet && ( -t 0 || -n ${ALTIMIT_TEST:-} ) ]] && can_start_saving; then
+    new_passphrase
+    rm -f "$STATE/no-save" "$NOTICE"
+  fi
   if [[ -e $STATE/no-save ]]; then
     notify -u critical "Saving is off" "$(cat "$NOTICE" 2>/dev/null)"; exit 1
   fi
@@ -98,6 +108,16 @@ save() {
 ask() { # prompt
   if [[ -n ${ALTIMIT_PASSPHRASE+x} ]]; then printf '%s\n' "$ALTIMIT_PASSPHRASE"; return; fi
   systemd-ask-password --timeout=0 "$1"
+}
+
+new_passphrase() {
+  local a b
+  while :; do
+    a=$(ask "Choose a passphrase to encrypt your saves:")
+    b=$(ask "Type it again:")
+    [[ -n $a && $a == "$b" ]] && break
+  done
+  printf '%s\n' "$a" > "$STATE/passphrase"
 }
 
 unpack() { # archive dest
@@ -119,24 +139,19 @@ disable_saving() { # message
 }
 
 restore() {
-  local try f a b
+  local try f
   mkdir -p "$STATE/gnupg"
   rm -f "$NOTICE" "$STATE/no-save"
   [[ -n ${ALTIMIT_TEST:-} ]] || passwd -d "$USER_NAME" > /dev/null  # live system: empty password + autologin
 
   if [[ -z ${ALTIMIT_TEST:-} ]] && ! mountpoint -q "$VENTOY"; then
     fresh_home
-    disable_saving "The Ventoy partition could not be mounted, so nothing is saved this session. See the README (VTOY_LINUX_REMOUNT)."
+    disable_saving "The Ventoy partition could not be mounted, so nothing is saved. If you have no saves yet, mount it (sudo mount /mnt/ventoy) and run: altimit save --all. Otherwise reboot."
     return
   fi
 
   if [[ ! -e $SAVE_DIR/home.0.gpg ]]; then  # first boot
-    while :; do
-      a=$(ask "Choose a passphrase to encrypt your saves:")
-      b=$(ask "Type it again:")
-      [[ -n $a && $a == "$b" ]] && break
-    done
-    printf '%s\n' "$a" > "$STATE/passphrase"
+    new_passphrase
     fresh_home
     return
   fi

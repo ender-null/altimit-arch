@@ -36,7 +36,7 @@ The ISO ends up in `out/`. It should be under 4 GB, so machines with enough RAM 
 
 ## If something goes wrong
 
-- **"Saving is off" at login:** either the passphrase was wrong three times, or the Ventoy partition couldn't be mounted (check step 2 above). Your existing saves aren't touched. Reboot to try again.
+- **"Saving is off" at login:** either the passphrase was wrong three times, or the Ventoy partition couldn't be mounted (check the Ventoy version, step 1 above). Your existing saves aren't touched. Reboot to try again. If the stick has no saves yet, you can instead run `sudo mount /mnt/ventoy` and then `altimit save --all` in a terminal.
 - **The newest save is broken:** the restore falls back to the previous one automatically.
 - **Power cut:** you lose whatever changed since the last save, at most 15 minutes. `git push` is still your real backup.
 

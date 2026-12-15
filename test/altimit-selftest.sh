@@ -49,5 +49,10 @@ ALTIMIT_PASSPHRASE=wrong "$tool" restore 2>/dev/null
 before=$(sha256sum "$saves"/home.*.gpg)
 "$tool" save --quiet 2>/dev/null && exit 1; [[ $(sha256sum "$saves"/home.*.gpg) == "$before" ]]; ok "saves untouched while saving is off"
 
+rm -rf "$saves"
+"$tool" save --quiet 2>/dev/null && exit 1; ok "the timer never turns saving back on"
+"$tool" save 2>/dev/null
+[[ -f $saves/home.0.gpg && ! -e $t/run/no-save ]]; ok "save turns saving back on when the stick has no saves"
+
 rm -rf "$t"
 echo "all passed"
