@@ -28,6 +28,7 @@ CACHES=(./.npm/_cacache ./.cache/yarn ./.yarn/berry ./.cache/pnpm ./.local/share
 # Never saved: rebuildable or cache. Patterns without "./" match at any depth.
 EXCLUDES=(./.cache ./.vscode/extensions ./.local/share/Trash ./.config/Code/Cache
   ./.config/Claude/Cache ./.config/Claude/vm_bundles ./.config/Claude/claude-code ./.config/Claude/claude-code-vm
+  ./.config/google-chrome/{component_crx_cache,extensions_crx_cache,SODA,SODALanguagePacks,WasmTtsEngine}
   node_modules .next .expo .gradle .turbo .parcel-cache .nuxt .svelte-kit .angular .vite .cxx
   .venv __pycache__ .pytest_cache .mypy_cache .ruff_cache .tox
   'Code Cache' GPUCache DawnCache DawnGraphiteCache DawnWebGPUCache GrShaderCache ShaderCache
