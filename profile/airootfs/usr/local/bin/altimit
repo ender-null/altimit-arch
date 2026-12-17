@@ -26,7 +26,8 @@ NOTICE=${ALTIMIT_NOTICE:-/run/altimit-notice}  # shown to the user at login
 CACHES=(./.npm/_cacache ./.cache/yarn ./.yarn/berry ./.cache/pnpm ./.local/share/pnpm/store
   ./.local/share/pnpm/package-manager-store)
 # Never saved: rebuildable or cache. Patterns without "./" match at any depth.
-EXCLUDES=(./.cache ./.vscode/extensions ./.local/share/Trash ./.config/discord/Cache ./.config/Code/Cache
+EXCLUDES=(./.cache ./.vscode/extensions ./.local/share/Trash ./.config/Code/Cache
+  ./.config/Claude/Cache ./.config/Claude/vm_bundles ./.config/Claude/claude-code ./.config/Claude/claude-code-vm
   node_modules .next .expo .gradle .turbo .parcel-cache .nuxt .svelte-kit .angular .vite .cxx
   .venv __pycache__ .pytest_cache .mypy_cache .ruff_cache .tox
   'Code Cache' GPUCache DawnCache DawnGraphiteCache DawnWebGPUCache GrShaderCache ShaderCache
@@ -42,7 +43,7 @@ notify() { # notify-send args...
   local uid bus
   uid=$(id -u "$USER_NAME" 2>/dev/null) || return 0
   bus=/run/user/$uid/bus
-  [[ -S $bus ]] && runuser -u "$USER_NAME" -- env DBUS_SESSION_BUS_ADDRESS="unix:path=$bus" \
+  [[ -S $bus ]] && as_user env DBUS_SESSION_BUS_ADDRESS="unix:path=$bus" \
     notify-send -a Altimit "$@" 2>/dev/null || true
 }
 
@@ -51,7 +52,10 @@ crypt() {
     --passphrase-file "$STATE/passphrase" "$@"
 }
 
-as_user() { if [[ $EUID == 0 ]]; then runuser -u "$USER_NAME" -- "$@"; else "$@"; fi; }
+# Not runuser: it opens a login session, and at boot that waits 2 minutes per call for logind.
+as_user() {
+  if [[ $EUID == 0 ]]; then setpriv --reuid "$USER_NAME" --regid "$(id -g "$USER_NAME")" --init-groups -- "$@"; else "$@"; fi
+}
 
 ignored_builds() { # NUL-separated ./paths, relative to the home folder
   local name d names=()
@@ -252,6 +256,7 @@ restore() {
         set_login_password
         forget_vscode_sync || echo "altimit: before opening VS Code, check Settings Sync: it may remove your extensions" >&2
         [[ $f == */home.0.gpg ]] || echo "altimit: newest save unreadable, restored $(basename "$f")" >&2
+        as_user mkdir -p "$HOME_DIR/.cache"  # not in the home save; unpacking the caches would create it as root
         if [[ -e $SAVE_DIR/caches.0.gpg ]]; then
           unpack "$SAVE_DIR/caches.0.gpg" "$HOME_DIR" 2>/dev/null && remember_sum caches pack_caches || true
         fi
