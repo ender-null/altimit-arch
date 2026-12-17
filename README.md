@@ -37,7 +37,7 @@ The ISOs end up in `out/`. Each should be under 4 GB, so machines with enough RA
 - `sudo pacman -Sy <package>` works, but only until the next reboot. To keep a package, add it to `profile/packages.x86_64` (or to `variants/<name>/packages` for one image) and rebuild.
 - Claude Code doesn't update itself. Rebuild the ISO to get a newer version.
 - `yarn` and `pnpm` switch to the version in a project's `packageManager` field. Without one, `yarn` is Yarn Classic.
-- **niri:** `Super+Shift+/` lists the shortcuts; `Super+D` opens apps, `Super+Return` a terminal and `Super+Shift+S` saves. The bar has Wi-Fi, Bluetooth, sound and power. Change anything in `~/.config/niri/config.kdl` and `~/.config/waybar/`.
+- **niri:** `Super+Shift+/` lists the shortcuts; `Super+Space` opens apps, `Super+Return` a terminal and `Super+Shift+S` saves. The bar has Wi-Fi, Bluetooth, sound and power. Change anything in `~/.config/niri/config.kdl` and `~/.config/waybar/`.
 - **Claude app:** Cowork's virtual machine is left out, because it would need several GB of RAM.
 - GNOME extensions (dock, desktop icons, tray icons, memory use, Caffeine) are on by default. Turn them off or on with `gnome-extensions disable <name>` / `enable <name>`; `gnome-extensions list` shows the names.
 - **SSH keys and secrets from 1Password:** in 1Password's settings, turn on *Security > Unlock using system authentication*, then *Developer > Use the SSH agent* and *Integrate with 1Password CLI*. `ssh` and `git` then use your 1Password keys, and `op run --env-file=.env -- npm start` fills in `op://` references without writing secrets to disk.

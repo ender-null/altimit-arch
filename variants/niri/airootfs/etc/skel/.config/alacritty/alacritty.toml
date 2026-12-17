@@ -1,10 +1,39 @@
 [window]
-padding = { x = 10, y = 8 }
+padding = { x = 14, y = 12 }
+opacity = 0.92
 
 [font]
 size = 12
 normal = { family = "Adwaita Mono" }
 
 [colors.primary]
-background = "#1d1d20"
-foreground = "#ffffff"
+background = "#0d0a17"
+foreground = "#e9e4ff"
+
+[colors.cursor]
+cursor = "#a855f7"
+text = "#0d0a17"
+
+[colors.selection]
+background = "#3b1f73"
+text = "#ffffff"
+
+[colors.normal]
+black = "#1e1838"
+red = "#ff4d8d"
+green = "#4ade80"
+yellow = "#fbbf24"
+blue = "#818cf8"
+magenta = "#c084fc"
+cyan = "#67e8f9"
+white = "#c9c0e8"
+
+[colors.bright]
+black = "#6f6694"
+red = "#ff7eb0"
+green = "#86efac"
+yellow = "#fcd34d"
+blue = "#a5b4fc"
+magenta = "#e0b3ff"
+cyan = "#a5f3fc"
+white = "#ffffff"

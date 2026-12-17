@@ -1,12 +1,12 @@
 font=Adwaita Sans 11
-background-color=#222226f5
-text-color=#ffffff
-border-color=#3d3d42
+background-color=#0d0a17f2
+text-color=#e9e4ff
+border-color=#a855f7
 border-size=1
 border-radius=12
 padding=12
 default-timeout=6000
 
 [urgency=critical]
-border-color=#ff7b63
+border-color=#ff2e97
 default-timeout=0
