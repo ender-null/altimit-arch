@@ -5,11 +5,12 @@
   "margin-right": 12,
   "modules-left": ["niri/workspaces", "niri/window"],
   "modules-center": ["clock", "custom/meeting"],
-  "modules-right": ["custom/claude", "custom/github", "custom/servers", "tray", "memory", "wireplumber", "battery", "custom/save", "custom/power"],
+  "modules-right": ["custom/app", "custom/claude", "custom/github", "custom/servers", "tray", "memory", "wireplumber", "battery", "custom/save", "custom/power"],
   "niri/window": { "max-length": 60 },
   "clock": { "format": "{:%a %d %b  %H:%M}", "tooltip-format": "<tt>{calendar}</tt>" },
   // Your work at a glance (desk.py); each one hides when it has nothing to show.
   "custom/meeting": { "exec": "python3 ~/.config/waybar/desk.py meeting", "return-type": "json", "interval": 60, "on-click": "python3 ~/.config/waybar/desk.py open meeting" },
+  "custom/app": { "exec": "python3 ~/.config/waybar/desk.py app", "return-type": "json", "interval": 600, "on-click": "xdg-open https://app.revenuecat.com" },
   "custom/claude": { "exec": "python3 ~/.config/waybar/desk.py claude", "return-type": "json", "interval": 30, "on-click": "xdg-open https://claude.ai/settings/usage" },
   "custom/github": { "exec": "python3 ~/.config/waybar/desk.py github", "return-type": "json", "interval": 180, "on-click": "python3 ~/.config/waybar/desk.py open github" },
   "custom/servers": { "exec": "python3 ~/.config/waybar/desk.py servers", "return-type": "json", "interval": 120 },

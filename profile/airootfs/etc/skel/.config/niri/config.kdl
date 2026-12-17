@@ -40,6 +40,12 @@ window-rule {
     block-out-from "screen-capture"
 }
 
+// The bar can show revenue and meetings: black it out when sharing the screen.
+layer-rule {
+    match namespace="^waybar$"
+    block-out-from "screencast"
+}
+
 spawn-at-startup "swaybg" "-m" "fill" "-i" "/usr/share/backgrounds/altimit/neon.png"
 spawn-at-startup "/usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1"
 // Lock after 10 minutes idle and before sleep, like the GNOME image.

@@ -8,13 +8,14 @@ tooltip label { color: #e9e4ff; }
 #workspaces button.active { color: #ffffff; background: linear-gradient(45deg, #7c3aed, #c026d3); }
 #workspaces button.urgent { color: #ff2e97; }
 #window { color: #8f86b3; }
-#custom-meeting, #custom-claude, #custom-github, #custom-servers, #window, #tray, #memory, #wireplumber, #battery, #custom-save, #custom-power { padding: 0 10px; }
+#custom-meeting, #custom-app, #custom-claude, #custom-github, #custom-servers, #window, #tray, #memory, #wireplumber, #battery, #custom-save, #custom-power { padding: 0 10px; }
 #clock { font-weight: bold; color: #d8b4fe; }
 #custom-meeting { color: #67e8f9; }
+#custom-app { color: #d8b4fe; }
 #custom-servers.ok { color: #4ade80; }
-#custom-github.muted, #custom-servers.muted { color: #8f86b3; }
+#custom-app.muted, #custom-github.muted, #custom-servers.muted { color: #8f86b3; }
 #battery.charging { color: #67e8f9; }
 #custom-meeting.warning, #custom-claude.warning, #custom-github.warning, #memory.warning, #battery.warning:not(.charging) { color: #fbbf24; }
 #custom-claude.critical, #custom-github.critical, #custom-servers.critical, #memory.critical, #battery.critical:not(.charging) { color: #ff2e97; }
 #custom-power { margin-right: 4px; }
-#custom-meeting:hover, #custom-claude:hover, #custom-github:hover, #custom-save:hover, #custom-power:hover, #wireplumber:hover { color: #d8b4fe; }
+#custom-app:hover, #custom-meeting:hover, #custom-claude:hover, #custom-github:hover, #custom-save:hover, #custom-power:hover, #wireplumber:hover { color: #d8b4fe; }

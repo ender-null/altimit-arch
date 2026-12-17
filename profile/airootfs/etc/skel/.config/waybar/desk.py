@@ -1,13 +1,16 @@
 #!/usr/bin/env python3
-"""What the bar shows about your work: Claude usage, GitHub, your servers and the next meeting.
+"""What the bar shows about your work: your app's numbers, Claude usage, GitHub, your servers and the next meeting.
 
-  desk.py claude|github|servers|meeting   print one bar module (Waybar runs these)
+  desk.py app|claude|github|servers|meeting   print one bar module (Waybar runs these)
   desk.py open github|meeting             what a click does
   desk.py statusline                      Claude Code's status line; it also records the usage for the bar
 
 Servers to watch go in desk.json next to this file: {"servers": {"API": "https://example.com/health"}}
+For revenue and active users, add "revenuecat_project": "proj..." there, and keep a RevenueCat v2 key that can only
+read the overview metrics in the keyring:
+  secret-tool store --label="RevenueCat for the bar" app desk key revenuecat
 """
-import json, os, re, subprocess, sys, time
+import json, os, re, subprocess, sys, time, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from html import escape
@@ -26,6 +29,34 @@ def left(seconds):
     minutes = max(0, int(seconds // 60))
     days, hours, minutes = minutes // 1440, minutes // 60 % 24, minutes % 60
     return f"{days}d {hours}h" if days else f"{hours}h {minutes:02}m" if hours else f"{minutes}m"
+
+
+def config(key):
+    try:
+        return json.loads(Path(__file__).with_name("desk.json").read_text()).get(key)
+    except (OSError, ValueError):
+        return None
+
+
+# The app: RevenueCat's overview, whose revenue and active users cover the last 28 days.
+def app():
+    project = config("revenuecat_project")
+    key = project and subprocess.run(["secret-tool", "lookup", "app", "desk", "key", "revenuecat"],
+                                     capture_output=True, text=True).stdout.strip()
+    if not key:
+        return show()
+    request = urllib.request.Request(f"https://api.revenuecat.com/v2/projects/{project}/metrics/overview?currency=EUR",
+                                     headers={"Authorization": f"Bearer {key}"})
+    try:
+        with urllib.request.urlopen(request, timeout=20) as answer:
+            values = {m["id"]: m["value"] for m in json.load(answer)["metrics"]}
+        text = f"\uf201  €{values['revenue']:,.0f}   \uf0c0  {values['active_users']:,.0f}"
+    except (OSError, ValueError, KeyError) as error:
+        return show("\uf201  ?", escape(f"RevenueCat: {error}"), "muted")
+    rows = [("Revenue, last 28 days", "revenue", "€"), ("Active users, last 28 days", "active_users", ""),
+            ("New customers, last 28 days", "new_customers", ""), ("Monthly recurring revenue", "mrr", "€"),
+            ("Active subscriptions", "active_subscriptions", ""), ("Active trials", "active_trials", "")]
+    show(text, "\n".join(f"{name}: {unit}{values[id]:,.0f}" for name, id, unit in rows if id in values))
 
 
 # Claude: Claude Code hands its status line the plan's limits, so no token or extra request is needed.
@@ -123,10 +154,7 @@ def code(url):
 
 
 def servers():
-    try:
-        urls = json.loads(Path(__file__).with_name("desk.json").read_text())["servers"]
-    except (OSError, ValueError, KeyError):
-        urls = {}
+    urls = config("servers")
     if not urls:
         return show()
     with ThreadPoolExecutor(8) as pool:
@@ -189,7 +217,7 @@ def open_meeting():
 
 
 if __name__ == "__main__":
-    commands = {("claude",): claude, ("github",): github, ("servers",): servers, ("meeting",): meeting, ("statusline",): statusline,
+    commands = {("app",): app, ("claude",): claude, ("github",): github, ("servers",): servers, ("meeting",): meeting, ("statusline",): statusline,
                 ("open", "github"): open_github, ("open", "meeting"): open_meeting}
     run = commands.get(tuple(sys.argv[1:]))
     if not run:
