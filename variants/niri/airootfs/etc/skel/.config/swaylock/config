@@ -1,0 +1,10 @@
+daemonize
+color=222226
+indicator-radius=80
+inside-color=222226
+ring-color=3d3d42
+key-hl-color=3584e4
+ring-ver-color=3584e4
+ring-wrong-color=ff7b63
+text-color=ffffff
+show-failed-attempts

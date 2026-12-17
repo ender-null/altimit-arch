@@ -1,0 +1,37 @@
+// niri's own defaults (all the shortcuts: Super+Shift+/), then what altimit changes.
+include "/usr/share/doc/niri/default-config.kdl"
+
+prefer-no-csd
+hotkey-overlay { skip-at-startup; }
+
+layout {
+    gaps 10
+    focus-ring {
+        width 2
+        active-color "#3584e4"
+        inactive-color "#3d3d42"
+    }
+}
+
+window-rule {
+    geometry-corner-radius 10
+    clip-to-geometry true
+}
+
+// Keep passwords out of screen sharing.
+window-rule {
+    match app-id=r#"(?i)^1password$"#
+    block-out-from "screen-capture"
+}
+
+spawn-at-startup "swaybg" "-m" "fill" "-i" "/usr/share/backgrounds/gnome/adwaita-d.jxl"
+spawn-at-startup "/usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1"
+// Lock after 10 minutes idle and before sleep, like the GNOME image.
+spawn-at-startup "swayidle" "-w" "timeout" "600" "swaylock" "timeout" "630" "niri msg action power-off-monitors" "before-sleep" "swaylock" "lock" "swaylock"
+
+binds {
+    Mod+Return hotkey-overlay-title="Open a Terminal" { spawn "alacritty"; }
+    Mod+B hotkey-overlay-title="Open Chrome" { spawn "google-chrome-stable"; }
+    Mod+E hotkey-overlay-title="Open Files" { spawn "nautilus"; }
+    Mod+Shift+S hotkey-overlay-title="Save to USB" { spawn "altimit" "save" "--all"; }
+}

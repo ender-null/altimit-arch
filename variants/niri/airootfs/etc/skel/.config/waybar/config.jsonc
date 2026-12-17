@@ -1,0 +1,15 @@
+{
+  "height": 32,
+  "modules-left": ["niri/workspaces", "niri/window"],
+  "modules-center": ["clock"],
+  "modules-right": ["tray", "memory", "wireplumber", "battery", "custom/save", "custom/power"],
+  "niri/window": { "max-length": 60 },
+  "clock": { "format": "{:%a %d %b  %H:%M}", "tooltip-format": "<tt>{calendar}</tt>" },
+  "tray": { "spacing": 10 },
+  // Everything lives in RAM here.
+  "memory": { "format": "  {percentage}%", "tooltip-format": "{used:0.1f} of {total:0.1f} GB used", "states": { "warning": 80, "critical": 92 } },
+  "wireplumber": { "format": "{icon}  {volume}%", "format-muted": "", "format-icons": ["", "", ""], "on-click": "pavucontrol" },
+  "battery": { "format": "{icon}  {capacity}%", "format-charging": "  {capacity}%", "format-icons": ["", "", "", "", ""], "states": { "warning": 25, "critical": 10 } },
+  "custom/save": { "format": "", "tooltip-format": "Save to USB", "on-click": "altimit save --all" },
+  "custom/power": { "format": "", "tooltip-format": "Lock, suspend, log out, restart or shut down", "on-click": "sh ~/.config/waybar/power.sh" }
+}

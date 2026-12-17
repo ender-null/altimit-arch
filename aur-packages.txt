@@ -1,5 +1,6 @@
 google-chrome
 visual-studio-code-bin
+claude-desktop
 riff-client
 1password
 1password-cli

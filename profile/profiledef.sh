@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # shellcheck disable=SC2034
-iso_name="altimit"
+iso_name="altimit-$ALTIMIT_VARIANT"  # set by build.sh
 iso_label="ALTIMIT_$(date --date="@${SOURCE_DATE_EPOCH:-$(date +%s)}" +%Y%m)"
 iso_publisher="altimit"
 iso_application="altimit live dev system"

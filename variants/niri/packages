@@ -1,0 +1,23 @@
+# niri and the apps its default config expects
+niri
+xwayland-satellite
+alacritty
+fuzzel
+waybar
+mako
+swaybg
+swaylock
+brightnessctl
+playerctl
+# Login screen, idle lock and password prompts (1Password)
+ly
+swayidle
+polkit-gnome
+# What GNOME's settings would do: Wi-Fi, Bluetooth and sound
+network-manager-applet
+blueman
+pavucontrol
+# Icons in the bar
+otf-font-awesome
+xdg-user-dirs
+xdg-desktop-portal-gtk

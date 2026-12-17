@@ -12,43 +12,17 @@ pv
 zram-generator
 sudo
 
-# Desktop: a trimmed GNOME (not the full `gnome` group)
-gdm
-gnome-shell
-gnome-session
-gnome-settings-daemon
-gnome-control-center
+# Desktop parts both images use (each one adds its own: variants/*/packages)
 gnome-keyring
 gnome-backgrounds
-gnome-tweaks
-gnome-shell-extension-appindicator
-gnome-shell-extension-caffeine
-gnome-shell-extension-dash-to-dock
-gnome-shell-extension-desktop-icons-ng
-gnome-shell-extension-vitals
-gnome-software
 xdg-desktop-portal-gnome
-xdg-user-dirs-gtk
 gvfs
 gvfs-mtp
 pipewire-pulse
 wireplumber
 
-# niri: an alternative session, with the apps its default config expects
-niri
-xwayland-satellite
-alacritty
-fuzzel
-waybar
-mako
-swaybg
-swaylock
-brightnessctl
-playerctl
-
 # GNOME apps
 nautilus
-gnome-console
 gnome-text-editor
 gnome-system-monitor
 gnome-disk-utility
@@ -76,9 +50,10 @@ exfatprogs
 flatpak
 libnotify
 
-# Apps (google-chrome, visual-studio-code-bin, riff-client, 1password, 1password-cli, oh-my-zsh-git, dash-to-dock come from aur-packages.txt)
+# Apps (google-chrome, visual-studio-code-bin, claude-desktop, riff-client, 1password, 1password-cli, oh-my-zsh-git, dash-to-dock come from aur-packages.txt)
 google-chrome
 visual-studio-code-bin
+claude-desktop
 riff-client
 1password
 1password-cli
