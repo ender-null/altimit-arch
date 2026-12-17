@@ -59,11 +59,11 @@ def claude():
         rows = []
     if not rows:
         return show()
-    worst = max(used for _, used, _ in rows)
+    limit, worst, _ = max(rows, key=lambda row: row[1])  # the one that will stop you first
     lines = [f"{name}: {used:.0f}% used" + (f", resets in {left(resets - time.time())}" if resets else "")
              for name, used, resets in rows]
     lines.append(f"As of {datetime.fromtimestamp(USAGE.stat().st_mtime):%a %H:%M}, from Claude Code in a terminal")
-    show(f"  {rows[0][1]:.0f}%", "\n".join(lines), "critical" if worst >= 90 else "warning" if worst >= 70 else "")
+    show(f"  {limit} {worst:.0f}%", "\n".join(lines), "critical" if worst >= 90 else "warning" if worst >= 70 else "")
 
 
 # GitHub: what needs you. Failing workflows on the main branch of the repos you pushed to lately, and reviews.
